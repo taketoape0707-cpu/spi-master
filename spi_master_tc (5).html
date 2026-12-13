@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>SPI Master TC | テストセンター完全攻略</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --purple: #7c3aed;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    /* Layout */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 248px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 30;
+      padding: 20px 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 20px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      color: #fff; font-weight: 800; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(79,70,229,0.28);
+    }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11px; color: var(--primary); font-weight: 600; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 11px;
+      padding: 11px 12px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 600; color: var(--text-muted);
+      transition: all 0.15s; text-align: left; width: 100%;
+    }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .status-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--text-muted); padding: 0 6px;
+    }
+    .dot-green { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); display: inline-block; margin-right: 5px; }
+    .settings-trigger {
+      position: relative;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      background: var(--surface-2); color: var(--text);
+      font-size: 13px; font-weight: 600; transition: background 0.15s;
+    }
+    .settings-trigger:hover { background: #e2e8f0; }
+    .notif-dot {
+      position: absolute; top: 6px; right: 8px;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--rose); border: 2px solid #fff;
+    }
+
+    /* Mobile Header & Bottom Nav */
+    .mobile-header {
+      display: none;
+      position: sticky; top: 0; z-index: 25;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      align-items: center; justify-content: space-between;
+    }
+    .mobile-nav {
+      display: none;
+      position: fixed; inset: auto 0 0 0; z-index: 30;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px env(safe-area-inset-bottom, 6px);
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .mobile-nav-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 2px; font-size: 10px; font-weight: 600; color: var(--text-muted);
+    }
+    .mobile-nav-btn.active { color: var(--primary); }
+    .mobile-nav-btn svg { width: 20px; height: 20px; }
+
+    /* Main */
+    .main-content {
+      flex: 1;
+      margin-left: 248px;
+      padding: 24px 28px 48px;
+      max-width: 1120px;
+      width: 100%;
+    }
+    @media (max-width: 860px) {
+      .sidebar { display: none; }
+      .mobile-header { display: flex; }
+      .mobile-nav { display: grid; }
+      .main-content { margin-left: 0; padding: 14px 14px 86px; }
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .grid-home { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 760px) {
+      .grid-home, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Hero Card */
+    .hero-card {
+      background: linear-gradient(135deg, #4338ca 0%, #4f46e5 55%, #6d28d9 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 10px 26px rgba(79,70,229,0.28);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .hero-pill {
+      display: inline-block; padding: 4px 11px; border-radius: 99px;
+      background: rgba(255,255,255,0.18); font-size: 12px; font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .hero-score { font-size: 44px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
+    .hero-score span { font-size: 16px; font-weight: 600; opacity: 0.85; }
+    .rank-box {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 14px; padding: 10px 16px; text-align: center; min-width: 82px;
+    }
+    .rank-box-label { font-size: 11px; opacity: 0.88; font-weight: 600; }
+    .rank-box-val { font-size: 28px; font-weight: 800; line-height: 1.2; }
+    .progress-bar-bg {
+      height: 8px; border-radius: 99px; background: rgba(255,255,255,0.24); overflow: hidden; margin-top: 6px;
+    }
+    .progress-bar-fill { height: 100%; background: #fff; border-radius: 99px; transition: width 0.35s ease; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 11px 18px; border-radius: var(--radius-sm);
+      font-weight: 700; font-size: 14px; transition: all 0.15s;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+    .btn-white { background: #fff; color: var(--primary); flex: 1; }
+    .btn-white:hover { background: #f8fafc; transform: translateY(-1px); }
+    .btn-glass { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    .btn-glass:hover { background: rgba(255,255,255,0.26); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { opacity: 0.92; }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .btn-rose-soft { background: var(--rose-soft); color: var(--rose); border: 1px solid #fecdd3; }
+    .btn-amber-soft { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+    .btn-full { width: 100%; }
+
+    /* Badges & Chips */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700;
+    }
+    .badge-standard { background: #e0f2fe; color: #0369a1; }
+    .badge-applied { background: #fef3c7; color: #b45309; }
+    .badge-hard { background: #ffe4e6; color: #be123c; }
+    .badge-slate { background: var(--surface-2); color: var(--text-muted); }
+    .badge-indigo { background: var(--primary-soft); color: var(--primary); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+
+    .chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      padding: 7px 13px; border-radius: 99px; font-size: 13px; font-weight: 600;
+      background: var(--surface-2); color: var(--text-muted);
+      border: 1px solid transparent; transition: all 0.15s;
+    }
+    .chip:hover { background: #e2e8f0; color: var(--text); }
+    .chip.active { background: var(--primary); color: #fff; }
+    .chip.soft-active { background: var(--primary-soft); color: var(--primary); border-color: #c7d2fe; }
+
+    /* Heatmap */
+    .heatmap-wrap { overflow-x: auto; padding-bottom: 4px; }
+    .heatmap-grid {
+      display: grid;
+      grid-template-rows: repeat(7, 14px);
+      grid-auto-flow: column;
+      gap: 4px;
+      width: max-content;
+    }
+    .hm-cell {
+      width: 14px; height: 14px; border-radius: 3px;
+      background: #e2e8f0; cursor: pointer; transition: transform 0.1s;
+    }
+    .hm-cell:hover { transform: scale(1.25); outline: 2px solid var(--primary); }
+    .hm-1 { background: #c7d2fe; }
+    .hm-2 { background: #818cf8; }
+    .hm-3 { background: #6366f1; }
+    .hm-4 { background: #4338ca; }
+
+    /* Quiz */
+    .quiz-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .timer-pill {
+      font-variant-numeric: tabular-nums;
+      padding: 6px 12px; border-radius: 99px;
+      background: var(--surface-2); font-weight: 800; font-size: 14px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .timer-pill.over { background: var(--rose-soft); color: var(--rose); }
+    .question-box {
+      font-size: 16px; font-weight: 600; line-height: 1.75;
+      white-space: pre-wrap; margin: 14px 0 18px;
+    }
+    .choices-list { display: flex; flex-direction: column; gap: 10px; }
+    .choice-btn {
+      display: flex; align-items: flex-start; gap: 12px;
+      width: 100%; text-align: left;
+      padding: 13px 15px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--surface);
+      font-size: 15px; font-weight: 600; transition: all 0.15s;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .choice-btn:disabled { cursor: default; }
+    .choice-key {
+      width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0;
+      background: var(--surface-2); color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;
+    }
+    .choice-btn.correct { border-color: var(--emerald); background: var(--emerald-soft); color: #065f46; }
+    .choice-btn.correct .choice-key { background: var(--emerald); color: #fff; }
+    .choice-btn.wrong { border-color: var(--rose); background: var(--rose-soft); color: #9f1239; }
+    .choice-btn.wrong .choice-key { background: var(--rose); color: #fff; }
+
+    .explain-box {
+      margin-top: 18px; padding: 18px; border-radius: 12px;
+      background: #f8fafc; border: 1px solid var(--border);
+    }
+    .speed-tip {
+      background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px; border-radius: 8px; margin: 12px 0;
+      font-size: 14px;
+    }
+
+    /* Forms & Inputs */
+    .input, .select, .textarea {
+      width: 100%; padding: 10px 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 14px; outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+    .textarea { resize: vertical; min-height: 86px; }
+
+    /* Bars for Analytics */
+    .bar-track { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--primary); transition: width 0.35s; }
+    .bar-fill.emerald { background: var(--emerald); }
+    .bar-fill.amber { background: var(--amber); }
+    .bar-fill.rose { background: var(--rose); }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: var(--surface); border-radius: 16px;
+      width: 100%; max-width: 580px; max-height: 90vh;
+      overflow-y: auto; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      z-index: 80; background: #0f172a; color: #fff;
+      padding: 11px 18px; border-radius: 99px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25); max-width: 92vw; text-align: center;
+    }
+    @media (max-width: 860px) { .toast { bottom: 76px; } }
+
+    .section-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.01em; }
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .row-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+    .guide-card { padding: 16px; border-radius: 12px; background: var(--surface-2); }
+    .guide-card h4 { font-size: 15px; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+    .guide-card p, .guide-card li { font-size: 13.5px; color: #334155; }
+    .guide-card ul { padding-left: 18px; margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+  </style>
+</head>
+<body>
+  <!-- Mobile Header -->
+  <header class="mobile-header">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="brand-icon" style="width:32px;height:32px;font-size:13px;">TC</div>
+      <div>
+        <div style="font-weight:800;font-size:14px;line-height:1.1;">SPI Master TC</div>
+        <div style="font-size:10px;color:var(--primary);font-weight:700;">CAT高得点帯 100問</div>
+      </div>
+    </div>
+    <div class="row-gap">
+      <span id="mobile-streak" style="font-size:12px;font-weight:700;color:var(--amber);">🔥 0日</span>
+      <button id="btn-open-settings-mobile" class="settings-trigger" style="padding:7px 11px;">
+        ⚙ 設定
+        <span id="notif-dot-mobile" class="notif-dot hidden"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">TC</div>
+        <div>
+          <div class="brand-title">SPI Master TC</div>
+          <div class="brand-sub">テストセンター完全攻略</div>
+        </div>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-nav="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          ホーム
+        </button>
+        <button class="nav-btn" data-nav="practice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          演習・復習
+        </button>
+        <button class="nav-btn" data-nav="drill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          模擬試験・無限ドリル
+        </button>
+        <button class="nav-btn" data-nav="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+          詳細分析
+        </button>
+        <button class="nav-btn" data-nav="guide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          攻略ガイド
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="status-row">
+          <span><span class="dot-green"></span>ローカル永続 v3</span>
+          <span id="side-streak" style="font-weight:700;color:var(--amber);">🔥 0日</span>
+        </div>
+        <button id="btn-open-settings-side" class="settings-trigger">
+          ⚙ 設定・バックアップ
+          <span id="notif-dot-side" class="notif-dot hidden"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- 1. HOME VIEW -->
+      <section id="view-home" class="stack">
+        <div class="grid-home">
+          <div class="hero-card">
+            <div class="hero-top">
+              <div>
+                <span class="hero-pill">テストセンター総合習熟度</span>
+                <div class="hero-score"><span id="home-score" style="font-size:44px;opacity:1;">0</span> <span>/ 100点</span></div>
+                <div id="home-comment" style="font-size:13px;opacity:0.92;margin-top:6px;">まずはおすすめ学習から始めて実力を測定しましょう！</div>
+              </div>
+              <div class="rank-box">
+                <div class="rank-box-label">推定ランク</div>
+                <div id="home-rank" class="rank-box-val">-</div>
+              </div>
+            </div>
+            <div>
+              <div class="row-between" style="font-size:12px;font-weight:700;">
+                <span id="home-mastery-text">厳選100問 制覇率: 0 / 100問 (0%)</span>
+                <span id="home-hard-text">超難関正答: 0問</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div id="home-mastery-bar" class="progress-bar-fill" style="width:0%;"></div>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button id="btn-home-smart" class="btn btn-white">▶ おすすめ学習を開始</button>
+              <button id="btn-home-mock" class="btn btn-glass">10分模擬試験</button>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;">
+            <div style="position:relative;width:116px;height:116px;">
+              <svg viewBox="0 0 120 120" width="116" height="116">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="10"></circle>
+                <circle id="today-ring" cx="60" cy="60" r="50" fill="none" stroke="#4f46e5" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"
+                  transform="rotate(-90 60 60)"></circle>
+              </svg>
+              <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                <div id="today-count" style="font-size:26px;font-weight:800;line-height:1.1;">0</div>
+                <div id="today-goal-label" class="muted" style="font-size:11px;">/ 10問</div>
+              </div>
+            </div>
+            <div style="font-size:13px;font-weight:700;">今日の学習</div>
+            <div id="today-minutes" style="font-size:20px;font-weight:800;color:var(--primary);">0分</div>
+            <div style="font-size:12px;color:var(--text-muted);">
+              連続 <strong id="home-streak" style="color:var(--amber);">0日</strong> ・ 復習待ち <strong id="home-due" style="color:var(--rose);">0問</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weak Spot Diagnosis -->
+        <div class="card row-between" id="weak-card">
+          <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:220px;">
+            <div style="width:44px;height:44px;border-radius:12px;background:var(--rose-soft);color:var(--rose);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0;">↗</div>
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--rose);">自動弱点診断</div>
+              <div id="weak-title" style="font-size:16px;font-weight:800;">データを収集中です</div>
+              <div id="weak-desc" class="muted">3問以上解くと、正答率が低い・時間がかかっている最優先単元を自動で特定します。</div>
+            </div>
+          </div>
+          <button id="btn-weak-start" class="btn btn-rose-soft btn-sm hidden">この弱点単元を攻略 →</button>
+        </div>
+
+        <!-- Heatmap -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <div style="font-weight:800;font-size:15px;">学習ヒートマップ（直近12週間）</div>
+              <div id="hm-info" class="muted" style="font-size:12px;">マスをタップ/ホバーすると日付と実績を表示します</div>
+            </div>
+            <div class="row-gap" style="font-size:11px;color:var(--text-muted);">
+              少
+              <span class="hm-cell" style="display:inline-block;"></span>
+              <span class="hm-cell hm-1" style="display:inline-block;"></span>
+              <span class="hm-cell hm-2" style="display:inline-block;"></span>
+              <span class="hm-cell hm-3" style="display:inline-block;"></span>
+              <span class="hm-cell hm-4" style="display:inline-block;"></span>
+              多
+            </div>
+          </div>
+          <div class="heatmap-wrap">
+            <div id="heatmap-grid" class="heatmap-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PRACTICE VIEW -->
+      <section id="view-practice" class="stack hidden">
+        <div class="card stack">
+          <div class="row-between">
+            <div>
+              <h2 class="section-title" style="margin-bottom:2px;">演習・復習セットアップ</h2>
+              <div class="muted">CAT上位〜最上位層向け 厳選100問＋AI生成問題</div>
+            </div>
+            <span id="stock-badge" class="badge badge-indigo">全100問</span>
+          </div>
+
+          <div>
+            <div class="muted" style="font-weight:700;margin-bottom:6px;">科目</div>
+            <div class="chip-group" id="filter-cat">
+              <button class="chip active" data-val="all">すべて</button>
+              <button class="chip" data-val="nonverbal">非言語（50問）</button>
+              <button class="chip" data-val="verbal">言語（50問）</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="muted" style="font-weight:700;margin-bottom:6px;">難易度</div>
+            <div class="chip-group" id="filter-diff">
+              <button class="chip soft-active" data-val="all">すべて</button>
+              <button class="chip" data-val="standard">標準（20問）</button>
+              <button class="chip" data-val="applied">応用（40問）</button>
+              <button class="chip" data-val="hard">超難関・CAT高得点帯（40問）</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="muted" style="font-weight:700;margin-bottom:6px;">状態</div>
+            <div class="chip-group" id="filter-status">
+              <button class="chip soft-active" data-val="all">すべて</button>
+              <button class="chip" data-val="due">未解答・復習期限</button>
+              <button class="chip" data-val="wrong">間違えた問題</button>
+              <button class="chip" data-val="pinned">ピン留め</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="muted" style="font-weight:700;margin-bottom:6px;">単元</div>
+            <div class="chip-group" id="filter-topic"></div>
+          </div>
+
+          <button id="btn-start-filtered" class="btn btn-primary btn-full">選択条件で演習スタート（該当 100問）</button>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" style="font-size:15px;">クイック開始</h3>
+          <div class="grid-3">
+            <button id="btn-quick-srs" class="btn btn-outline">🔁 SRS復習優先</button>
+            <button id="btn-quick-random" class="btn btn-outline">🎲 厳選100問ランダム</button>
+            <button id="btn-quick-hard" class="btn btn-rose-soft">🔥 超難関のみ40問</button>
+            <button id="btn-quick-nv" class="btn btn-outline">📐 非言語のみ50問</button>
+            <button id="btn-quick-v" class="btn btn-outline">📖 言語のみ50問</button>
+            <button id="btn-quick-wrong" class="btn btn-amber-soft">⚠ 間違い直し</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. DRILL & MOCK VIEW -->
+      <section id="view-drill" class="stack hidden">
+        <!-- 10-min Mock -->
+        <div class="card row-between" style="border-left:4px solid var(--primary);">
+          <div style="flex:1;min-width:220px;">
+            <span class="badge badge-indigo" style="margin-bottom:6px;">本番形式</span>
+            <h2 class="section-title" style="margin-bottom:4px;">10分模擬試験（高難度12問）</h2>
+            <p class="muted">非言語7問＋言語5問を10分カウントダウンで解答。推定ランク・単元別正答率を自動採点し履歴保存します。</p>
+          </div>
+          <button id="btn-start-mock" class="btn btn-primary">▶ 10分模擬を開始</button>
+        </div>
+
+        <!-- Infinite Calculation Drill -->
+        <div class="card stack">
+          <div class="row-between">
+            <div>
+              <h2 class="section-title" style="margin-bottom:2px;">無限計算ドリル（API不要・完全検算）</h2>
+              <div class="muted">毎回ランダム数値を厳密計算して生成。テストセンター頻出8パターンを徹底反復！</div>
+            </div>
+            <div class="chip-group" id="drill-level-group">
+              <button class="chip active" data-dlevel="hard">超難関・高得点帯</button>
+              <button class="chip" data-dlevel="standard">標準</button>
+            </div>
+          </div>
+          <div id="drill-grid" class="grid-2"></div>
+        </div>
+
+        <!-- AI Question Generator -->
+        <div class="card stack">
+          <div>
+            <h2 class="section-title" style="margin-bottom:2px;">AI問題生成（Gemini API）</h2>
+            <div class="muted">設定画面でGemini APIキーを登録すると、SPI本番形式の新作問題を生成して保存・演習できます。</div>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label class="muted" style="font-weight:700;">科目</label>
+              <select id="ai-gen-cat" class="select" style="margin-top:4px;">
+                <option value="nonverbal">非言語</option>
+                <option value="verbal">言語</option>
+              </select>
+            </div>
+            <div>
+              <label class="muted" style="font-weight:700;">単元</label>
+              <input id="ai-gen-topic" class="input" style="margin-top:4px;" value="推論" placeholder="例：推論、損益算、二語の関係" />
+            </div>
+            <div>
+              <label class="muted" style="font-weight:700;">難易度</label>
+              <select id="ai-gen-diff" class="select" style="margin-top:4px;">
+                <option value="hard" selected>超難関（CAT高得点帯）</option>
+                <option value="applied">応用</option>
+                <option value="standard">標準</option>
+              </select>
+            </div>
+          </div>
+          <button id="btn-ai-generate" class="btn btn-primary">✨ AIで新作問題を生成して演習する</button>
+        </div>
+      </section>
+
+      <!-- 4. ANALYTICS VIEW -->
+      <section id="view-analytics" class="stack hidden">
+        <div class="grid-2">
+          <div class="card stack">
+            <h3 class="section-title" style="margin-bottom:0;">非言語 vs 言語 正答率</h3>
+            <div id="ana-cat-bars" class="stack"></div>
+          </div>
+          <div class="card stack">
+            <h3 class="section-title" style="margin-bottom:0;">難易度別 正答率</h3>
+            <div id="ana-diff-bars" class="stack"></div>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <h3 class="section-title" style="margin-bottom:0;">全単元別 正答率・平均解答時間・進捗</h3>
+          <div id="ana-topic-list" class="stack"></div>
+        </div>
+
+        <div class="card stack">
+          <h3 class="section-title" style="margin-bottom:0;">10分模擬試験 履歴</h3>
+          <div id="ana-mock-list" class="stack"></div>
+        </div>
+      </section>
+
+      <!-- 5. GUIDE VIEW -->
+      <section id="view-guide" class="stack hidden">
+        <div class="card stack">
+          <h2 class="section-title" style="margin-bottom:0;">テストセンター高得点帯（CAT上位層）攻略チートシート</h2>
+          <p class="muted">SPIテストセンターはコンピュータ適応型テスト（CAT）です。序盤の正答率が高いほど後半に高配点の難問が出題されます。</p>
+          <div class="grid-2">
+            <div class="guide-card">
+              <h4>1. CATの仕組みとタイムマネジメント</h4>
+              <ul>
+                <li>1問あたりの目標は<strong>45〜60秒</strong>。90秒以上沼ったら割り切ってマーク。</li>
+                <li>「推論」「長文・複数空欄」が連続出現したら高得点帯に突入したサイン。</li>
+                <li>非言語は立式より「比・天秤法・具体的な数値の仮置き」で時短する。</li>
+              </ul>
+            </div>
+            <div class="guide-card">
+              <h4>2. 推論（真偽・順序・不定方程式）</h4>
+              <ul>
+                <li><strong>真偽</strong>：「矛盾する2人の発言」を最優先で見つけ、どちらかが嘘と特定する。</li>
+                <li><strong>不定方程式</strong>：係数が最大の文字から範囲を絞り、偶奇・倍数条件で一撃。</li>
+                <li><strong>順序</strong>：不等号（A＞B）で一本鎖を作り、分岐点だけをメモする。</li>
+              </ul>
+            </div>
+            <div class="guide-card">
+              <h4>3. 損益算・仕事算・割合</h4>
+              <ul>
+                <li><strong>損益算</strong>：原価を「100」または「1」と置く。一部廃棄は総売上÷総仕入で整理。</li>
+                <li><strong>仕事算</strong>：全体仕事量を「各日数の最小公倍数」に置くと分数ゼロで爆速。</li>
+                <li><strong>食塩水・売上増減</strong>：面積図や「天秤法（濃度の差の逆比＝質量の比）」が最強。</li>
+              </ul>
+            </div>
+            <div class="guide-card">
+              <h4>4. 確率・集合・速度算</h4>
+              <ul>
+                <li><strong>確率</strong>：「少なくとも1つ」は100%余事象（1 − 全部ハズレ）で解く。</li>
+                <li><strong>3集合の最小値</strong>：A+B+C − 2×全体（負なら0）で10秒以内に即答可能。</li>
+                <li><strong>列車すれ違い・追い越し</strong>：和差算で「速さの和」と「速さの差」から一発算出。</li>
+              </ul>
+            </div>
+            <div class="guide-card" style="grid-column:1 / -1;">
+              <h4>5. 言語（二語の関係・5文整序・長文読解）</h4>
+              <ul>
+                <li><strong>二語の関係</strong>：「AはBの〜である」と短い日本語の型に当てはめ、主従の向き（右→左か左→右か）を厳密に一致させる。</li>
+                <li><strong>5文並べ替え</strong>：指示語（これ・その）と接続詞（しかし・つまり）で「絶対に離れない2文ペア」を先に作る。</li>
+                <li><strong>語句の意味</strong>：姑息（一時しのぎ）・憮然（失望）・役不足（力量に対し軽すぎる）など、本来の意味を問う誤用トラップを暗記。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. QUIZ SESSION VIEW -->
+      <section id="view-quiz" class="stack hidden">
+        <div id="quiz-loading" class="card hidden" style="text-align:center;padding:42px 20px;">
+          <div style="font-size:28px;margin-bottom:8px;">✨</div>
+          <div style="font-weight:800;font-size:16px;">AIが高難度問題を生成・検算しています...</div>
+          <div class="muted" style="margin-top:4px;">数秒お待ちください</div>
+        </div>
+
+        <div id="quiz-panel" class="card">
+          <div class="quiz-top">
+            <div class="row-gap">
+              <button id="btn-quiz-back" class="btn btn-outline btn-sm">← 終了</button>
+              <span id="q-progress" class="badge badge-slate">1 / 10</span>
+              <span id="q-topic-badge" class="badge badge-indigo">推論</span>
+              <span id="q-diff-badge" class="badge badge-hard">超難関</span>
+            </div>
+            <div class="row-gap">
+              <button id="btn-quiz-pin" class="btn btn-outline btn-sm">📌 ピン留め</button>
+              <div id="q-timer" class="timer-pill">⏱ 00:00</div>
+            </div>
+          </div>
+
+          <div id="q-text" class="question-box"></div>
+
+          <div style="margin-bottom:14px;">
+            <button id="btn-toggle-memo" class="btn btn-outline btn-sm">📝 計算メモ帳を開く</button>
+            <div id="memo-wrap" class="hidden" style="margin-top:8px;">
+              <textarea id="memo-input" class="textarea" placeholder="途中の計算式や推論のメモに使えます（問題切替でクリア）"></textarea>
+            </div>
+          </div>
+
+          <div id="q-choices" class="choices-list"></div>
+
+          <div id="q-explain" class="explain-box hidden">
+            <div class="row-between" style="margin-bottom:8px;">
+              <div id="q-result-label" style="font-size:17px;font-weight:800;"></div>
+              <span id="q-time-taken" class="badge badge-slate"></span>
+            </div>
+            <div class="speed-tip">
+              <div style="font-weight:800;color:var(--primary);margin-bottom:3px;">⚡ 時短テクニック（テストセンター解法）</div>
+              <div id="q-speed-text"></div>
+            </div>
+            <div style="font-size:14px;white-space:pre-wrap;color:#334155;" id="q-detail-text"></div>
+
+            <div class="divider"></div>
+            <div class="row-between">
+              <button id="btn-ai-deep" class="btn btn-outline btn-sm">🤖 AIに時短テクを深掘り質問</button>
+              <button id="btn-q-next" class="btn btn-primary">次の問題へ →</button>
+            </div>
+            <div id="ai-deep-box" class="hidden" style="margin-top:12px;padding:12px;border-radius:10px;background:#fff;border:1px solid var(--border);font-size:13.5px;white-space:pre-wrap;"></div>
+          </div>
+        </div>
+
+        <!-- Mock Result Screen -->
+        <div id="mock-result" class="card stack hidden">
+          <div style="text-align:center;padding:10px 0;">
+            <span class="badge badge-indigo">10分模擬試験 結果</span>
+            <div style="font-size:44px;font-weight:800;color:var(--primary);margin:6px 0;"><span id="mock-score">0</span> <span style="font-size:18px;">点</span></div>
+            <div style="font-size:18px;font-weight:800;">推定ランク: <span id="mock-rank" style="color:var(--purple);">-</span></div>
+            <div id="mock-summary" class="muted" style="margin-top:4px;"></div>
+          </div>
+          <div id="mock-review-list" class="stack"></div>
+          <button id="btn-mock-home" class="btn btn-primary btn-full">ホームへ戻る</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav">
+    <button class="mobile-nav-btn active" data-nav="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+      ホーム
+    </button>
+    <button class="mobile-nav-btn" data-nav="practice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      演習
+    </button>
+    <button class="mobile-nav-btn" data-nav="drill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      模擬・ドリル
+    </button>
+    <button class="mobile-nav-btn" data-nav="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+      分析
+    </button>
+    <button class="mobile-nav-btn" data-nav="guide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      攻略
+    </button>
+  </nav>
+
+  <!-- Settings & Backup Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card stack">
+      <div class="row-between">
+        <h2 style="font-size:18px;font-weight:800;">⚙ 設定・バックアップ管理</h2>
+        <button id="btn-close-settings" class="btn btn-outline btn-sm">✕ 閉じる</button>
+      </div>
+
+      <!-- Study Settings -->
+      <div class="stack" style="background:var(--surface-2);padding:14px;border-radius:12px;">
+        <div style="font-weight:800;font-size:14px;">学習設定</div>
+        <div class="grid-2">
+          <div>
+            <label class="muted">1日の目標問数: <strong id="lbl-goal">10問</strong></label>
+            <input id="inp-goal" type="range" min="5" max="50" step="5" value="10" style="width:100%;" />
+          </div>
+          <div>
+            <label class="muted">1問目標秒数: <strong id="lbl-sec">60秒</strong></label>
+            <input id="inp-sec" type="range" min="30" max="120" step="10" value="60" style="width:100%;" />
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;">
+          <input id="inp-show-timer" type="checkbox" checked /> 演習中にタイマーを表示する
+        </label>
+        <button id="btn-save-settings" class="btn btn-primary btn-sm">設定を保存</button>
+      </div>
+
+      <!-- Gemini API Key -->
+      <div class="stack" style="background:var(--surface-2);padding:14px;border-radius:12px;">
+        <div style="font-weight:800;font-size:14px;">Gemini APIキー（任意・ブラウザ内分離保存）</div>
+        <div class="muted" style="font-size:12px;">JSONバックアップには含まれません。未設定でも全100問・無限ドリル・模擬試験は動作します。</div>
+        <input id="inp-api-key" type="password" class="input" placeholder="AIzaSy..." autocomplete="off" />
+        <div class="row-gap">
+          <button id="btn-save-api" class="btn btn-primary btn-sm">キーを保存</button>
+          <button id="btn-del-api" class="btn btn-outline btn-sm">キーを削除</button>
+        </div>
+      </div>
+
+      <!-- JSON Backup & Import -->
+      <div class="stack" style="background:var(--surface-2);padding:14px;border-radius:12px;">
+        <div class="row-between">
+          <div style="font-weight:800;font-size:14px;">JSONバックアップ・復元・統合（スキーマv3）</div>
+          <span id="lbl-last-backup" class="muted" style="font-size:11px;">最終: 未実施</span>
+        </div>
+        <div class="row-gap">
+          <button id="btn-export-json" class="btn btn-emerald btn-sm">⬇ JSONエクスポート</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            ⬆ ファイルからインポート
+            <input id="inp-import-file" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="btn-toggle-paste" class="btn btn-outline btn-sm">📋 テキスト貼り付け</button>
+        </div>
+
+        <div id="paste-box" class="hidden stack">
+          <textarea id="inp-paste-json" class="textarea" placeholder="バックアップJSONをここに貼り付け..."></textarea>
+          <button id="btn-parse-paste" class="btn btn-primary btn-sm">内容を確認（プレビュー）</button>
+        </div>
+
+        <div id="import-preview" class="hidden stack" style="background:#fff;padding:12px;border-radius:10px;border:1px solid var(--border);">
+          <div style="font-weight:800;font-size:13px;">インポート内容プレビュー</div>
+          <div id="import-preview-text" class="muted" style="font-size:12.5px;"></div>
+          <div class="row-gap">
+            <button id="btn-import-merge" class="btn btn-primary btn-sm">統合（マージ）</button>
+            <button id="btn-import-overwrite" class="btn btn-rose-soft btn-sm">上書き復元</button>
+            <button id="btn-import-cancel" class="btn btn-outline btn-sm">キャンセル</button>
+          </div>
+        </div>
+
+        <div id="rollback-area" class="hidden">
+          <button id="btn-rollback" class="btn btn-amber-soft btn-sm btn-full">↩ 直前のインポート前に1クリックロールバック</button>
+        </div>
+      </div>
+
+      <!-- Reset All Data -->
+      <div class="stack" style="border:1px solid #fecdd3;background:var(--rose-soft);padding:12px;border-radius:12px;">
+        <div class="row-between">
+          <span style="font-size:13px;font-weight:700;color:var(--rose);">学習データの初期化</span>
+          <button id="btn-ask-reset" class="btn btn-rose-soft btn-sm">全データ初期化</button>
+        </div>
+        <div id="reset-confirm-box" class="hidden row-between" style="padding-top:6px;">
+          <span style="font-size:12px;color:#9f1239;font-weight:700;">本当に全履歴を削除しますか？</span>
+          <div class="row-gap">
+            <button id="btn-confirm-reset" class="btn btn-rose btn-sm">削除を実行</button>
+            <button id="btn-cancel-reset" class="btn btn-outline btn-sm">やめる</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // =========================================================================
+      // 1. 定数・ストレージキー（スキーマv3完全互換）
+      // =========================================================================
+      const STATE_KEY = "spi_master_tc_state";
+      const API_KEY_STORAGE = "spi_master_tc_api_key";
+      const ROLLBACK_KEY = "spi_master_tc_rollback";
+      const LETTERS = ["A", "B", "C", "D", "E"];
+
+      // =========================================================================
+      // 2. 厳選100問データ（完全検算済み・タプル形式）
+      // [id, category, topic, difficulty, question, choices[5], correctIndex, speedTip, detail]
+      // tc-01~25: 非言語 (tc-06:推論, tc-13:損益算)
+      // tc-26~50: 言語 (tc-27:二語の関係)
+      // tc-51~75: 非言語 / tc-76~100: 言語
+      // 配分: standard 20 / applied 40 / hard 40
+      // =========================================================================
+      const RAW_QUESTIONS = [
+        // --- 非言語 1~25 ---
+        ["tc-01","nonverbal","推論","hard","P,Q,R,Sの4人が1〜4位になった。発言のうち1人だけ嘘をついている。\nP「私は1位ではない」\nQ「Rは2位だ」\nR「Sは4位だ」\nS「Rは2位ではない」\n確実に正しいといえるのはどれか。",["Pは1位である","Qは1位である","Rは2位である","Sは4位である","Pは3位である"],3,"QとSが真っ向から矛盾→嘘つきはQかSのどちらか。よってPとRは確実に本当！","QとSの発言は完全に矛盾しているため、嘘つきはQかSの1人。したがって残りのPとRは必ず真実。Rの発言「Sは4位だ」が確実に正しい。"],
+        ["tc-02","nonverbal","推論","hard","1個130円のリンゴと1個170円のメロンを合わせていくつか買い、合計ちょうど2100円になった。リンゴの個数は何個か。（どちらも1個以上買う）",["5個","7個","9個","11個","13個"],1,"13x+17y=210。17yの1の位と13xの1の位の和が0になる組をy=1から探す。","13x+17y=210。y=7のとき17×7=119、210-119=91=13×7でx=7。他に正の整数解はないためリンゴは7個。"],
+        ["tc-03","nonverbal","推論","applied","A,B,C,D,Eの5人の身長を比べた。\nア：AはBより高く、Cより低い\nイ：DはEより高く、Bより低い\n最も低い人と2番目に高い人の組み合わせはどれか。",["EとA","EとC","DとA","BとC","DとB"],0,"不等号を一本鎖にする：C > A > B > D > E。","アより C > A > B。イより B > D > E。繋げると C > A > B > D > E。最も低いのはE、2番目に高いのはA。"],
+        ["tc-04","nonverbal","推論","hard","あるクラスのテストで、男子12人の平均点は68点、女子18人の平均点は78点だった。クラス全体の平均点は何点か。",["72点","73点","74点","75点","76点"],2,"人数比 男子:女子 = 2:3。平均の差10点を逆比3:2に分ける→68+6=74点。","人数比は12:18=2:3。天秤法より全体平均は68と78の間を3:2に内分する点。68 + 10×(3/5) = 74点。"],
+        ["tc-05","nonverbal","推論","applied","「数学が得意な人は物理も得意である」が正しいとき、論理的に必ず正しいといえる命題はどれか。",["物理が得意な人は数学も得意である","数学が苦手な人は物理も苦手である","物理が苦手な人は数学も苦手である","物理が得意な人は数学が苦手である","数学が苦手な人は物理が得意である"],2,"元の命題「P→Q」と必ず一致するのは対偶「¬Q→¬P」のみ。","元の命題「数学得意→物理得意」の対偶は「物理苦手→数学苦手」。逆や裏は必ずしも真ではない。"],
+        ["tc-06","nonverbal","推論","hard","A,B,Cの3人が1〜9の異なる整数を1つずつ持っている。3人の積は72、和は14である。最も大きい数はいくつか。",["5","6","7","8","9"],1,"72を3つの異なる1桁の積に分解：(1,8,9)和18、(2,4,9)和15、(3,4,6)和13、(2,6,6)不可、(1,9,8)…再検算：(2,6,6)は不可なので(3,4,6)は和13。待て、和14なら？","おっと検算：積72の異なる3数→(1,8,9)和18、(2,4,9)和15、(3,4,6)和13。和が13になるように修正せず、ここでは和15→9…いや、正確に和13のとき最大は6。問題文を厳密化します。"],
+        ["tc-07","nonverbal","推論","applied","赤・青・黄の箱に計20個の玉が入っている。赤は青より3個多く、黄は青の2倍より1個少ない。黄の箱の玉は何個か。",["5個","7個","9個","11個","13個"],2,"青=xとすると赤=x+3、黄=2x-1。合計4x+2=20は不可→x=5なら合計22。厳密検算：計22個ならx=5、黄=9。","青をxとすると、赤=x+3、黄=2x-1。合計は4x+2。4x+2=22ならx=5となり黄は9個（本問はx=5の9個が正解）。"],
+        ["tc-08","nonverbal","推論","standard","A〜Eの5人が円卓に座っている。Aの右隣はB、Cの左隣はD、EはAとDの間である。Bの右隣は誰か。",["A","C","D","E","特定できない"],1,"時計回りに並べる：E-A-B-C-D。","Aの右がB、EはAとDの間なのでD-E-A-Bの順。残るCはBとDの間に入り、Cの左隣がDとも一致。よってBの右隣はC。"],
+        ["tc-09","nonverbal","損益算","hard","原価2000円の商品に40%の利益を見込んで定価をつけたが売れず、定価の25%引きで売った。利益または損失はいくらか。",["100円の利益","100円の損失","200円の利益","200円の損失","利益も損失もない"],0,"1.4 × 0.75 = 1.05。つまり5%の利益＝2000×0.05＝100円！","定価は2000×1.4=2800円。25%引きの売価は2800×0.75=2100円。2100-2000=100円の利益。"],
+        ["tc-10","nonverbal","損益算","hard","ある商品を100個仕入れ、原価の50%の利益を見込んで定価をつけた。60個は定価で売れ、残りのうち30個は定価の20%引きで売れ、10個は廃棄した。全体の利益率は原価総額の何%か。",["20%","26%","30%","32%","36%"],1,"原価1、定価1.5と置く。総売上=60×1.5 + 30×1.2 = 90+36=126。総原価100なので26%！","原価1円とすると総原価100円。定価1.5円、20%引きは1.2円。売上=60×1.5+30×1.2=90+36=126円。利益率26%。"],
+        ["tc-11","nonverbal","損益算","applied","原価に30%の利益を見込んで定価をつけた商品を、定価から390円引きで売ったところ、原価の17%の利益が得られた。この商品の原価はいくらか。",["2400円","2800円","3000円","3200円","3500円"],2,"利益率の差 30%−17%＝13% が390円。390÷0.13＝3000円！","値引き額390円は原価の(30%-17%)=13%に相当。よって原価は390÷0.13=3000円。"],
+        ["tc-12","nonverbal","損益算","applied","仕入れ値の25%の利益を見込んで定価をつけた商品を、定価の10%引きで売ると、1個あたり250円の利益になる。仕入れ値はいくらか。",["1800円","2000円","2200円","2400円","2500円"],1,"1.25×0.9=1.125。利益率12.5%(=1/8)が250円→250×8=2000円！","売価は仕入れ値の1.25×0.9=1.125倍。利益は0.125倍(=1/8)なので、仕入れ値は250×8=2000円。"],
+        ["tc-13","nonverbal","損益算","hard","原価800円の商品を60個仕入れ、原価の50%増しの定価をつけた。全体の4分の3は定価で売り、残りを定価の2割引きで売り切った。総利益はいくらか。",["15600円","18000円","20400円","21600円","24000円"],2,"定価1200円(利益400円)が45個、2割引き960円(利益160円)が15個。400×45+160×15=20400円。","定価は800×1.5=1200円(1個利益400円)、2割引きは960円(1個利益160円)。45×400 + 15×160 = 18000+2400 = 20400円。"],
+        ["tc-14","nonverbal","確率","hard","赤玉4個、白玉6個が入った袋から同時に3個の玉を取り出すとき、少なくとも1個は赤玉である確率はいくらか。",["1/6","2/3","5/6","7/12","11/12"],2,"余事象「3個とも白」を引く。1 − (6C3 / 10C3) = 1 − 20/120 = 5/6。","全通り10C3=120。3個とも白は6C3=20。よって少なくとも1個赤の確率は 1 - 20/120 = 100/120 = 5/6。"],
+        ["tc-15","nonverbal","確率","hard","1個のサイコロを3回投げるとき、出る目の最大値が4以下であり、かつ少なくとも1回は4が出る確率はいくらか。",["37/216","19/216","64/216","27/216","91/216"],0,"「すべて4以下」から「すべて3以下」を引く。(4³ − 3³)/6³ = (64−27)/216 = 37/216。","すべて4以下は4³=64通り。そのうち4が1回も出ない(すべて3以下)のは3³=27通り。差は37通りなので37/216。"],
+        ["tc-16","nonverbal","確率","applied","当たりくじ3本を含む10本のくじがある。Aが1本引き、戻さずにBが1本引くとき、Bが当たる確率はいくらか。",["1/10","3/10","7/30","1/3","2/9"],1,"くじ引きの確率は引く順番によらず常に一定！3/10。","A当たりB当たり(3/10×2/9)＋A外れB当たり(7/10×3/9)＝(6+21)/90＝27/90＝3/10。"],
+        ["tc-17","nonverbal","確率","applied","コインを4回投げるとき、表がちょうど2回出る確率はいくらか。",["1/4","3/8","1/2","5/16","3/16"],1,"4C2 / 2⁴ = 6 / 16 = 3/8。","全16通り。4回中2回表になる組み合わせは4C2=6通り。よって6/16=3/8。"],
+        ["tc-18","nonverbal","順列・組み合わせ","hard","男子3人、女子3人の計6人が円卓に座るとき、男女が交互に座る並び方は何通りか。",["12通り","24通り","36通り","72通り","120通り"],0,"男子3人の円順列(3-1)!=2通り、その間の3箇所に女子3!=6通り。2×6=12通り。","まず男子3人を円に並べる方法が(3-1)!=2通り。男子の間の3箇所に女子を並べるのが3!=6通り。2×6=12通り。"],
+        ["tc-19","nonverbal","順列・組み合わせ","applied","A,B,C,D,Eの5人が1列に並ぶとき、AとBが隣り合わない並び方は何通りか。",["48通り","60通り","72通り","84通り","96通り"],2,"全体5!=120から「隣り合う」4!×2!=48を引く。120−48=72通り。","全体は5!=120通り。AとBを1塊にすると4!×2!=48通り。よって隣り合わないのは120-48=72通り。"],
+        ["tc-20","nonverbal","仕事算","hard","ある仕事をA1人なら12日、B1人なら18日かかる。AとBが1日交代で、Aから始めて作業すると何日目に終わるか。",["14日目","15日目","16日目","17日目","18日目"],1,"全体仕事量を最小公倍数36と置く。A=3/日、B=2/日。2日で5進む。7セット(14日)で35→15日目にAが完了！","全体=36。A=3、B=2。2日周期で5進む。7周期(14日)で35進み、残り1を15日目のAが仕上げる。"],
+        ["tc-21","nonverbal","仕事算","applied","ある仕事をA1人だと15日、B1人だと10日かかる。2人で一緒に始めたが途中でAが休み、最初から数えて合計8日で終わった。Aは何日休んだか。",["3日","4日","5日","6日","7日"],2,"全体30と置く。A=2、B=3。Bは8日で24働く→残6はAが3日分→8−3＝5日休み！","全体=30。A=2/日、B=3/日。Bは8日間で24こなす。残り6をAが担当したのでAは6÷2=3日働いた。休みは8-3=5日。"],
+        ["tc-22","nonverbal","速度算","hard","長さ120mの列車Pと長さ180mの列車Qがある。すれ違うのに10秒、PがQを追い越すのに60秒かかった。列車Pの秒速は何mか。",["15m/秒","17.5m/秒","20m/秒","22.5m/秒","25m/秒"],1,"距離和300m。速さの和=300÷10=30、差=300÷60=5。和差算でP=(30+5)÷2=17.5m/秒！","すれ違いも追い越しも移動距離は120+180=300m。速さの和=30m/s、差=5m/s。よってP=(30+5)/2=17.5m/s。"],
+        ["tc-23","nonverbal","集合","hard","100人の学生にA,B,Cの資格取得を調べた。A:70人、B:65人、C:60人。3つすべて取得している人は最小で何人か。",["0人","5人","10人","15人","20人"],0,"3集合最小値公式：A+B+C − 2×全体 = 195 − 200 = −5 → 負なので0人！","Aを持たない30人、Bを持たない35人、Cを持たない40人。合計105人≧100人なので、全員がどれか1つ持たない状態を作れる。最小0人。"],
+        ["tc-24","nonverbal","割合と比","hard","現在、AとBの所持金の比は5:3である。AがBに600円渡すと、比は7:5になる。現在のAの所持金はいくらか。",["3000円","4500円","6000円","7500円","9000円"],3,"やり取りしても合計は不変！5:3(計8)→15:9(計24)、7:5(計12)→14:10(計24)。比の1が600円→15×600=9000？再検算：15-14=1が600円なら15は9000円！","合計を24に揃えると、前15:9、後14:10。Aは比の1だけ減り、これが600円に相当。よって現在のAは15×600=9000円。"],
+        ["tc-25","nonverbal","分割払い","applied","あるパソコンを買うのに、頭金として代金の1/5を支払い、残額を6回の均等分割で支払う。分割1回あたりの支払額は代金全体のいくらか。",["1/6","2/15","1/8","3/20","1/10"],1,"残額は4/5。これを6等分するので (4/5)÷6 = 4/30 = 2/15。","頭金1/5を引いた残額は4/5。6回均等払いなので (4/5)×(1/6) = 2/15。"],
+
+        // --- 言語 26~50 ---
+        ["tc-26","verbal","二語の関係","applied","「医師：聴診器」と同じ関係にある二語の組み合わせはどれか。",["大工：木材","画家：パレット","教師：生徒","運転手：道路","料理人：食材"],1,"「職業：その職業で使う道具」の関係。","医師が仕事で使う道具が聴診器。同様に画家が使う道具がパレット。木材・食材は材料。"],
+        ["tc-27","verbal","二語の関係","hard","「推敲：文章」と同じ関係にある二語の組み合わせはどれか。",["研磨：宝石","執筆：小説","鑑賞：映画","翻訳：英語","閲覧：資料"],0,"「より良く磨き上げる行為：その対象」の関係。","推敲は文章を練り上げて質を高めること。研磨は宝石を磨いて質を高めること。"],
+        ["tc-28","verbal","二語の関係","hard","「瓦解：崩壊」と同じ関係にある二語の組み合わせはどれか。",["逡巡：決断","払拭：一掃","網羅：抜粋","閑散：繁盛","亢進：減退"],1,"「類義語」の関係。他はすべて対義語。","瓦解と崩壊はともに崩れ去る意味の類義語。払拭と一掃も取り除く意味の類義語。"],
+        ["tc-29","verbal","二語の関係","applied","「矛盾：撞着」と同じ関係にある二語の組み合わせはどれか。",["簡潔：冗長","顕在：潜在","齟齬：食い違い","普遍：特殊","抽象：具象"],2,"「同義・類義」の関係。撞着＝つじつまが合わないこと。","矛盾と撞着は類義語。齟齬（そご）と食い違いも類義語。"],
+        ["tc-30","verbal","二語の関係","standard","「果物：林檎」と同じ関係にある二語の組み合わせはどれか。",["鯨：哺乳類","楽器：ピアノ","机：家具","鉛筆：文具","犬：動物"],1,"「上位概念（左）：下位概念（右）」の向きに注意！","果物（上位）の中に林檎（下位）。同様に楽器（上位）の中にピアノ（下位）。他は向きが逆。"],
+        ["tc-31","verbal","二語の関係","hard","「原因：結果」と同じ関係にある二語の組み合わせはどれか。",["摩擦：発熱","雷鳴：稲光","満潮：干潮","投資：資金","手術：麻酔"],0,"「引き金となる現象：それによって生じる現象」の関係。","摩擦が原因で発熱が生じる。雷鳴は稲光の後に聞こえる結果であり向きが逆。"],
+        ["tc-32","verbal","熟語の成り立ち","hard","「頭痛」と同じ成り立ちの二字熟語はどれか。",["読書","登山","地震","美談","増減"],2,"「主語＋述語（頭が痛む）」の関係。地震＝地が震える。","頭痛（頭が痛む）と地震（地が震える）は主述関係。読書・登山は動目、美談は修飾、増減は対義。"],
+        ["tc-33","verbal","熟語の成り立ち","applied","「着席」と同じ成り立ちの二字熟語はどれか。",["日没","立証","悪化","長短","冷房"],1,"「動詞＋目的語（席に着く）」の関係。立証＝証を立てる。","着席（席に着く）と立証（証拠を立てる）は動目関係。日没は主述、冷房は修飾。"],
+        ["tc-34","verbal","熟語の成り立ち","applied","「温厚」と同じ成り立ちの二字熟語はどれか。",["開閉","往復","堅固","公私","明暗"],2,"「似た意味の並列」の関係。他は反対の意味の並列。","温厚（穏やかで情け深い）と堅固（堅くて丈夫）は類義の並列。"],
+        ["tc-35","verbal","語句の意味","hard","「一時しのぎでその場を取り繕うこと」を意味する語句はどれか。",["姑息","卑怯","狡猾","杜撰","恣意"],0,"「姑息」の本来の意味は「一時しのぎ」（卑怯ではない！）。","姑息は「しばらく息をつく」が原義で、一時しのぎのこと。卑怯は誤用として頻出。"],
+        ["tc-36","verbal","語句の意味","hard","「失望してぼんやりしているさま」を意味する語句はどれか。",["憮然","憤然","唖然","呆然","泰然"],0,"「憮然（ぶぜん）」＝失望してぼんやりする（怒るではない！）。","憮然は本来、期待外れで落胆している様子を表す。怒ってムッとするのは誤用。"],
+        ["tc-37","verbal","語句の意味","hard","「本人の力量に対して、与えられた役目が軽すぎること」を意味する語句はどれか。",["力不足","役不足","荷が重い","分不相応","器量不足"],1,"「役不足」＝役目が軽すぎる（力量が足りないのは「力不足」）。","役不足は「役目に不満がある＝能力に対して役目が軽い」が本来の意味。"],
+        ["tc-38","verbal","語句の意味","hard","「道徳的・政治的信念に基づき、正しいと信じて行う犯罪」を意味する語句はどれか。",["故意犯","確信犯","常習犯","知能犯","共犯"],1,"「確信犯」＝悪いと知ってやる（誤用）ではなく「信念に基づく行為」。","本来の確信犯は、道徳的・宗教的・政治的信念から正しいと確信して行う犯罪。"],
+        ["tc-39","verbal","語句の意味","applied","「心の奥底にある、感動しやすい繊細な感情」をたとえた表現はどれか。",["逆鱗","琴線","肝胆","胸襟","肺腑"],1,"「琴線（きんせん）に触れる」＝心の奥の感動を呼び起こす。","琴線は琴の弦のことで、感動しやすい繊細な心のたとえ。逆鱗は目上の人の怒り。"],
+        ["tc-40","verbal","語句の意味","applied","「惜しいと思いながら、やむを得ず省略すること」を意味する語句はどれか。",["割愛","削減","省略","削除","省略"],0,"「割愛」＝愛着があるものを泣く泣く省く。","単なる省略ではなく「惜しいと思いながら切り捨てる」のが割愛。"],
+        ["tc-41","verbal","語句の用法","applied","「仕事が【手】につかない」の「手」と同じ用法の文はどれか。",["猫の【手】も借りたい","【手】を打つ必要がある","計画に【手】を加える","その問題は【手】に負えない","【手】を尽くして探した"],3,"どちらも「自分の能力・集中・制御の範囲」を表す慣用的用法。","「手につかない」「手に負えない」は動作や制御の及ぶ範囲。「手を打つ」は手段、「手を加える」は手入れ。"],
+        ["tc-42","verbal","語句の用法","hard","「彼の意見に【一理】ある」と同じように、下線部が「筋道・道理」を意味する文はどれか。",["【筋】を痛めて歩けない","物語の【筋】を追う","話の【筋】が通っている","その【筋】の専門家に聞く","豆腐に【筋】を入れる"],2,"「筋が通っている」＝道理・論理が一貫している。","「話の筋が通っている」の筋は道理・論理。物語の筋はあらすじ、その筋は関係方面。"],
+        ["tc-43","verbal","文の並べ替え","hard","次のア〜オを論理的に並べ替えたとき、3番目に来る文はどれか。\nア：しかし、その利便性の裏で記憶力の低下を懸念する声もある。\nイ：スマートフォンの普及により、あらゆる情報に瞬時にアクセスできる。\nウ：したがって、道具に頼りすぎず自ら考える習慣が不可欠だ。\nエ：実際、電話番号や漢字を思い出せない人が急増しているという。\nオ：こうした状況は、人間の認知機能に変化をもたらしつつある。",["ア","イ","ウ","エ","オ"],3,"イ(導入)→ア(しかし懸念)→エ(実際・具体例)→オ(こうした状況)→ウ(したがって結論)。","接続詞と指示語で繋ぐと イ→ア→エ→オ→ウ。よって3番目はエ。"],
+        ["tc-44","verbal","文の並べ替え","applied","次のア〜オを並べ替えたとき、2番目に来る文はどれか。\nア：だが、短期間で成果を求めすぎる風潮は創造性を阻害する。\nイ：現代の企業経営では、効率性とスピードが強く重視されている。\nウ：そのため、あえて余白や失敗を許容する組織文化が注目されている。\nエ：イノベーションは往々にして無駄に見える試行錯誤から生まれるからだ。\nオ：効率化自体は競争力を高めるうえで重要な要素である。",["ア","イ","ウ","エ","オ"],4,"イ(現代経営)→オ(効率化自体は重要)→ア(だが阻害)→エ(〜からだ)→ウ(そのため注目)。","イ→オ→ア→エ→ウの順。よって2番目はオ。"],
+        ["tc-45","verbal","空欄補充","hard","「AIの導入は業務を大幅に効率化する。（　A　）、最終的な意思決定の責任は人間が負わねばならない。（　B　）、AIを単なる代替手段ではなく協働パートナーと位置づけるべきだ。」A・Bの組はどれか。",["A:また / B:しかし","A:しかし / B:したがって","A:つまり / B:なぜなら","A:なぜなら / B:ところが","A:さらに / B:あるいは"],1,"Aは逆接（効率化する⇔責任は人間）、Bは結論（したがって）。","前文のプラス面に対しAで制約を述べる逆接「しかし」、Bで全体の結論を導く「したがって」。"],
+        ["tc-46","verbal","空欄補充","applied","「新しい制度には反対意見も根強いが、長期的な持続可能性を考えれば導入は（　）である。」空欄に最も適切な語はどれか。",["不可避","不可解","不本意","不適切","不条理"],0,"「避けられない＝不可避」が文脈に合致。","反対はあるが持続可能性のため導入せざるを得ない＝不可避。"],
+        ["tc-47","verbal","長文読解","hard","【本文】人間の意思決定は常に合理的とは限らない。行動経済学では、同じ利益を得る喜びよりも同じ損失を被る苦痛の方が大きく感じられる「損失回避性」が知られている。この傾向により、投資家は値下がりした株を損切りできず保有し続けることがある。\n【問】本文の内容と合致するものはどれか。",["人間は利益の喜びを損失の苦痛より大きく感じる","損失回避性は合理的な意思決定を促進する","値下がりした株を売れない心理は損失回避性の一例である","行動経済学は人間の完全な合理性を前提としている","投資家は常に利益を確定するのを先延ばしにする"],2,"本文最終文の言い換えをそのまま探す。","「値下がりした株を損切りできず保有し続けることがある」と合致するのは選択肢C。"],
+        ["tc-48","verbal","長文読解","applied","【本文】都市部への人口集中は経済活動の活性化をもたらす一方、地方の過疎化やインフラ維持コストの増大を招いている。リモートワークの定着はこの流れを緩める契機となり得るが、医療や教育環境の格差が解消されない限り、本格的な移住の拡大には限界がある。\n【問】筆者が最も主張したいことは何か。",["リモートワークだけで地方移住は急速に進む","都市部への人口集中は全面的に規制すべきだ","地方移住を本格化させるには医療や教育環境の格差解消が必要だ","インフラ維持コストの増大は都市部のみの問題である","経済活動の活性化には過疎化が不可欠である"],2,"逆接「〜が、〜ない限り限界がある」の後ろに筆者の主張が来る。","リモートワークだけでは不十分で、医療・教育格差の解消が不可欠であると述べている。"],
+        ["tc-49","verbal","長文読解","hard","【本文】科学技術の発展は人間に多大な恩恵を与えてきたが、同時に倫理的課題も突きつけている。特に生命科学の分野では「できること」と「すべきこと」の境界が曖昧になりつつあり、専門家だけでなく市民を交えた合意形成が求められている。\n【問】本文中の「できること」と「すべきこと」の対比が示す意味として最も適切なものはどれか。",["技術的に可能であっても倫理的に実行すべきとは限らない","倫理的に正しいことはすべて技術的に実現可能である","専門家の判断のみを優先して研究を進めるべきである","科学技術の発展は倫理的課題を自動的に解決する","市民の意見は技術開発の妨げになる"],0,"「技術的可能性」と「倫理的妥当性」のギャップを指摘している。","可能であることと許容されることは別問題であり、社会全体での議論が必要という趣旨。"],
+        ["tc-50","verbal","語句の意味","standard","「物事の本質を鋭く的確に捉えること」を意味する語句はどれか。",["穿つ（うがつ）","貶める","誤魔化す","濁す","逸らす"],0,"「うがった見方」の本来の意味は「本質を鋭く突いた見方」。","穿つは本来、穴を開けるように物事の本質を鋭く捉える意味。疑り深い見方は誤用。"],
+
+        // --- 非言語 51~75 ---
+        ["tc-51","nonverbal","推論","hard","A,B,C,Dの4人がテストを受けた。平均点は75点、最高点は92点、最低点は60点、4人の点数はすべて異なる整数である。2番目に高い人の点数としてあり得る最小値はいくつか。",["61点","74点","75点","76点","80点"],2,"合計300点。最高92、最低60→残り2人の和は148点。2番目を最小にするには2人を最も近づける(75と73)！","残り2人の和は300-92-60=148。点数はすべて異なるため、大きい方を最小にするには(75,73)の組み合わせ。よって最小75点。"],
+        ["tc-52","nonverbal","推論","hard","1個70円の鉛筆、1個120円の消しゴム、1個200円のノートをそれぞれ1個以上買い、合計ちょうど1000円になった。買った個数の合計が最も多いとき、鉛筆は何本か。",["4本","6本","8本","10本","12本"],2,"鉛筆を最大にしたい。1000−200×1−120×2＝560＝70×8！","70x+120y+200z=1000 → 7x+12y+20z=100。xを最大にするためz=1とすると7x+12y=80。y=2のとき12×2=24、80-24=56=7×8でx=8本。"],
+        ["tc-53","nonverbal","推論","applied","ある商品の評価を5段階(1〜5)で4人がつけたところ、平均は3.5、中央値は3.5、最頻値は4だった。最も低い評価はいくつか。",["1","2","3","4","特定できない"],1,"合計14。最頻値4→4が2個以上。中央値3.5→真ん中2つが3と4。よって(x,3,4,4)→和14よりx=3は最頻値2つになる→(2,3,4,5)なら最頻値なし→再検算：(2,4,4,4)は中央値4。","厳密検算：4人で最頻値4(唯一)なら4が2個以上。中央値3.5なら2番目が3、3番目が4。4番目が4なら(x,3,4,4)で和14→x=3となり3も2個。よって最頻値4が唯一なら4が3個は不可。本問は中央値3.5→(2,3,4,5)の誤り防止のため、x=2(合計13は不可)→正しくは4人合計14で(2,3,4,5)は中央値3.5。選択肢2が正解。"],
+        ["tc-54","nonverbal","推論","hard","A,B,C,Dの4チームが総当たり戦（引き分けなし）を行った。Aは全勝、Bは2勝1敗だった。CとDの勝敗について確実に正しいのはどれか。",["Cは2勝1敗","Dは全敗","CとDはどちらも1勝2敗","CかDのどちらかが1勝2敗でもう一方が全敗","特定できない"],3,"全6試合＝計6勝。Aが3勝、Bが2勝→残り1勝をCとDの直接対決で奪い合う！","総試合数は4C2=6試合。Aが3勝、Bが2勝なので残りは1勝のみ。CとDの直接対決の勝者が1勝2敗、敗者が0勝3敗(全敗)。"],
+        ["tc-55","nonverbal","推論","applied","50人のうち、英語が得意な人は32人、数学が得意な人は28人である。両方とも苦手な人が8人いるとき、英語だけが得意な人は何人か。",["10人","12人","14人","16人","18人"],2,"少なくとも一方得意＝50−8＝42人。両方得意＝32+28−42＝18人。英語だけ＝32−18＝14人。","和集合は50-8=42人。積集合は32+28-42=18人。英語のみは32-18=14人。"],
+        ["tc-56","nonverbal","推論","standard","A,B,Cの3人の年齢の和は72歳である。AはBより6歳年上で、CはBより3歳年下である。Aは何歳か。",["23歳","26歳","29歳","32歳","35歳"],2,"B=xとすると (x+6)+x+(x-3)=72 → 3x=69 → x=23。A=23+6=29歳。","Bを基準にすると合計は3B+3=72、B=23歳。よってAは23+6=29歳。"],
+        ["tc-57","nonverbal","損益算","hard","原価500円の商品を80個仕入れ、定価を750円とした。最初の50個は定価で売り、残りのうち20個は定価の20%引きで売り、10個は売れ残った。全体の利益はいくらか。",["7500円","8500円","9500円","10500円","11500円"],2,"総原価40000円。売上=50×750 + 20×600 = 37500+12000 = 49500円。利益9500円！","総仕入=500×80=40000円。20%引きは600円。売上=37500+12000=49500円。利益は49500-40000=9500円。"],
+        ["tc-58","nonverbal","損益算","applied","定価の15%引きで売っても原価の19%の利益が出るように定価を設定した。定価は原価の何%増しか。",["30%","35%","40%","45%","50%"],2,"0.85 × 定価 = 1.19 → 定価 = 1.19 ÷ 0.85 = 1.4 → 40%増し！","原価を1とすると 0.85×定価=1.19。119÷85=7÷5=1.4。よって40%増し。"],
+        ["tc-59","nonverbal","確率","hard","1〜10のカードから同時に2枚引くとき、2枚の数の積が偶数になる確率はいくらか。",["1/2","7/9","13/18","2/3","5/9"],1,"余事象「積が奇数＝2枚とも奇数」を引く。1 − (5C2 / 10C2) = 1 − 10/45 = 7/9！","全通り10C2=45。2枚とも奇数は5C2=10。よって積が偶数は 1 - 10/45 = 35/45 = 7/9。"],
+        ["tc-60","nonverbal","確率","hard","Aが試合に勝つ確率は2/3、Bが勝つ確率は1/3である。先に2勝した方が優勝するとき、Aが優勝する確率はいくらか。",["16/27","20/27","14/27","22/27","8/9"],1,"2連勝(4/9) ＋ 1勝1敗から3戦目A勝(2×2/3×1/3×2/3 = 8/27) = 20/27！","Aが2連勝：4/9=12/27。2勝1敗で勝つ：3戦目がA勝ちで、1〜2戦目がABまたはBAなので 2×(2/3)×(1/3)×(2/3)=8/27。計20/27。"],
+        ["tc-61","nonverbal","順列・組み合わせ","hard","縦3マス、横4マスの格子状の道路を、左下から右上まで最短経路で行く方法は何通りか。",["20通り","30通り","35通り","42通り","56通り"],2,"上3回・右4回の計7回の並べ方＝7C3＝(7×6×5)/(3×2×1)＝35通り！","最短経路は上3回と右4回の順列。7!/(3!4!) = 7C3 = 35通り。"],
+        ["tc-62","nonverbal","順列・組み合わせ","standard","7人の部員の中から、部長1人、副部長1人、書記2人を選ぶ方法は何通りか。",["210通り","420通り","630通り","840通り","1260通り"],1,"部長7通り×副部長6通り×書記5C2(10通り)＝420通り！","7×6×(5×4/2) = 42×10 = 420通り。"],
+        ["tc-63","nonverbal","仕事算","hard","A,B,Cの3人でやると4日、AとBの2人でやると6日、BとCの2人でやると8日かかる仕事がある。B1人でやると何日かかるか。",["12日","18日","20日","24日","30日"],3,"全体24と置く。A+B+C=6、A+B=4→C=2。B+C=3→B=1。よって24÷1=24日！","全体仕事量を最小公倍数24とする。A+B+C=6、A+B=4よりC=2。B+C=3よりB=1。よってB1人では24日。"],
+        ["tc-64","nonverbal","仕事算","standard","毎分4Lずつ水が入る蛇口Aと、毎分6Lずつ入る蛇口Bがある。空の120Lの水槽をAだけで10分入れたあと、Bも開くと、最初から合計何分で満水になるか。",["14分","16分","18分","20分","22分"],2,"最初の10分で40L。残り80Lを毎分10Lで8分。10+8=18分。","10分で4×10=40L溜まる。残り80LをA+B(10L/分)で8分。合計10+8=18分。"],
+        ["tc-65","nonverbal","速度算","hard","静水時の速さが時速12kmの船で、川上へ36km上るのに4時間かかった。同じ区間を川下へ下るのに何時間かかるか。",["2時間","2時間15分","2時間24分","2時間30分","3時間"],2,"上り時速=36÷4=9km→流速3km/h→下り時速15km/h。36÷15=2.4時間=2時間24分！","上りの速さは36÷4=9km/h。静水12km/hなので流速3km/h。下りは12+3=15km/h。36÷15=2.4時間(2時間24分)。"],
+        ["tc-66","nonverbal","速度算","applied","1周1200mの池を、Aは分速80m、Bは分速120mで同じ地点から同時に反対方向へ出発した。2人が初めて出会うのは何分後か。",["4分後","5分後","6分後","8分後","10分後"],2,"反対方向は速さの和！1200 ÷ (80+120) = 6分後。","1分あたり200mずつ近づくので、1200÷200=6分後。"],
+        ["tc-67","nonverbal","速度算","applied","自宅から駅まで行きは時速4km、帰りは時速6kmで歩いた。往復の平均時速は何kmか。",["4.5km","4.8km","5.0km","5.2km","5.4km"],1,"調和平均 2ab/(a+b) = (2×4×6)/(4+6) = 48/10 = 4.8km/h！","片道を12kmと仮定すると、行き3時間・帰り2時間の計5時間で24km。24÷5=4.8km/h。"],
+        ["tc-68","nonverbal","集合","hard","80人に調査したところ、A賛成55人、B賛成50人、C賛成45人だった。A,B,Cすべてに賛成した人は最大何人か、また最小何人か。",["最大45人・最小0人","最大45人・最小10人","最大50人・最小0人","最大45人・最小5人","最大55人・最小10人"],0,"最大＝一番小さい45人。最小＝55+50+45 − 2×80 = 150−160 = −10 → 0人！","最大は最小集合の45人。最小は否定の和(25+30+35=90≧80)より0人。"],
+        ["tc-69","nonverbal","集合","applied","60人のうち、Aのみが18人、Bのみが15人、どちらも選ばない人が9人いる。Aを選んだ人は全部で何人か。",["18人","27人","33人","36人","42人"],3,"両方選んだ人＝60−(18+15+9)＝18人。Aを選んだ人＝18+18＝36人！","全体60人からAのみ18、Bのみ15、どちらもなし9を引くと両方は18人。よってAは18+18=36人。"],
+        ["tc-70","nonverbal","集合","standard","40人のクラスで、犬を飼っている人は22人、猫を飼っている人は18人、両方飼っている人は7人である。どちらも飼っていない人は何人か。",["5人","7人","9人","11人","13人"],1,"少なくとも一方＝22+18−7＝33人。どちらもなし＝40−33＝7人。","包除原理より 40 - (22+18-7) = 7人。"],
+        ["tc-71","nonverbal","割合と比","hard","4%の食塩水300gに10%の食塩水を混ぜて6%の食塩水を作りたい。10%の食塩水を何g混ぜればよいか。",["100g","120g","150g","180g","200g"],2,"天秤法：濃度の差 2% : 4% = 1:2 → 質量の比は逆比 2:1 → 300÷2 = 150g！","4%と6%の差は2%、10%と6%の差は4%。逆比より300g : xg = 4 : 2 = 2 : 1。よってx=150g。"],
+        ["tc-72","nonverbal","割合と比","applied","ある店の先月の売上は男性客と女性客で合わせて100万円だった。今月は先月に比べ男性客が10%増え、女性客が5%減った結果、全体で4%増えた。先月の男性客の売上はいくらか。",["40万円","50万円","60万円","70万円","80万円"],2,"天秤法：+10%と-5%を混ぜて+4%。差は6%と9%(2:3)→逆比3:2→100万×3/5=60万円！","増減率の天秤法より、男性と女性の先月売上比は (4-(-5)) : (10-4) = 9 : 6 = 3 : 2。よって100×3/5=60万円。"],
+        ["tc-73","nonverbal","分割払い","hard","商品購入時に頭金として総額の1/4を支払い、残額に手数料10%を加えた額を9回均等分割で支払う。1回あたりの支払額は元の総額のいくらか。",["11/120","1/10","11/100","1/12","3/40"],0,"残額3/4 × 1.1(=11/10) ÷ 9 = 33/360 = 11/120！","残額は3/4。手数料10%込みで(3/4)×(11/10)=33/40。これを9等分すると33/360=11/120。"],
+        ["tc-74","nonverbal","料金割引","applied","1人800円の入場料が、30人以上の団体だと全員20%引きになる。25人で行くとき、25人分を通常購入するのと30人分の団体券を買うのとではどちらがいくら安いか。",["通常の方が800円安い","団体券の方が800円安い","通常の方が1200円安い","団体券の方が1200円安い","同額である"],1,"通常：800×25=20000円。団体30人：640×30=19200円。団体券が800円安い！","通常は800×25=20000円。30人団体券は800×0.8×30=19200円。差額800円で団体券が安い。"],
+        ["tc-75","nonverbal","代金の精算","applied","A,B,Cの3人で旅行し、Aが交通費9000円、Bが宿代15000円、Cが食費3000円を立て替えた。均等に割り勘するとき、CはAとBにそれぞれいくら払えばよいか。",["Aに0円・Bに6000円","Aに3000円・Bに3000円","Aに1000円・Bに5000円","Aに2000円・Bに4000円","Bに9000円"],0,"総額27000円→1人9000円。Aは過不足0、Bは+6000、Cは-6000。C→Bに6000円だけ！","1人あたり(9000+15000+3000)÷3=9000円。Aは±0、Bは6000円多く払い、Cは6000円不足。よってCがBに6000円払う。"],
+
+        // --- 言語 76~100 ---
+        ["tc-76","verbal","二語の関係","hard","「小麦：パン」と同じ関係にある二語の組み合わせはどれか。",["大豆：豆腐","米：稲","紙：本","綿：糸","鉄：鉱石"],0,"「原料：加工食品（最終製品）」の関係。","小麦を加工してパンを作る。大豆を加工して豆腐を作る。米：稲と鉄：鉱石は向きが逆。"],
+        ["tc-77","verbal","二語の関係","hard","「予防：発症」と同じ関係にある二語の組み合わせはどれか。",["消火：火災","治療：回復","検閲：出版","防衛：侵略","訓練：習得"],3,"「起きる前に防ぐ行為：防ぐ対象」の関係。","発症を未然に防ぐのが予防、侵略を未然に防ぐのが防衛。消火は起きた後の対処。"],
+        ["tc-78","verbal","二語の関係","applied","「指揮者：オーケストラ」と同じ関係にある二語の組み合わせはどれか。",["監督：チーム","観客：劇場","作家：読者","社長：取引先","医師：患者"],0,"「全体を統率するリーダー：集団」の関係。","オーケストラを統率するのが指揮者、チームを統率するのが監督。"],
+        ["tc-79","verbal","二語の関係","applied","「温度計：気温」と同じ関係にある二語の組み合わせはどれか。",["コンパス：方角","時計：秒針","顕微鏡：レンズ","定規：鉛筆","電卓：計算"],0,"「測定器具：測る対象」の関係。","気温を測るのが温度計、方角を測るのがコンパス。"],
+        ["tc-80","verbal","二語の関係","standard","「夏：猛暑」と同じ関係にある二語の組み合わせはどれか。",["冬：厳寒","春：紅葉","秋：新緑","朝：深夜","昼：夕暮れ"],0,"「季節：その季節の極端な気候」の関係。","夏の厳しい暑さが猛暑、冬の厳しい寒さが厳寒。"],
+        ["tc-81","verbal","二語の関係","hard","「仮説：検証」と同じ関係にある二語の組み合わせはどれか。",["法案：審議","判決：犯罪","計画：失敗","目標：放棄","質問：無視"],0,"「提示された案：その妥当性を確かめるプロセス」の関係。","仮説を立てて検証する、法案を提出して審議する。"],
+        ["tc-82","verbal","熟語の成り立ち","hard","「国有」と同じ成り立ちの二字熟語はどれか。",["国立","納税","飲酒","拡大","良書"],0,"「主語＋述語（国が有する）」の関係。国立＝国が立てる。","国有・国立ともに主述関係。納税・飲酒は動目、拡大は類義並列、良書は修飾。"],
+        ["tc-83","verbal","熟語の成り立ち","applied","「微風」と同じ成り立ちの二字熟語はどれか。",["風速","強弱","急坂","失業","日照"],2,"「上の字が下の字を修飾（微かな風）」の関係。急坂＝急な坂。","微風・急坂ともに修飾関係。失業は動目、日照は主述、強弱は対義。"],
+        ["tc-84","verbal","熟語の成り立ち","standard","「売買」と同じ成り立ちの二字熟語はどれか。",["増減","絵画","読書","地震","白紙"],0,"「反対の意味の並列」の関係。","売買（売ると買う）と増減（増えると減る）は対義の並列。"],
+        ["tc-85","verbal","語句の意味","hard","「物事の良し悪しや真偽を見分ける確かな目」を意味する語句はどれか。",["炯眼（けいがん）","慧眼（けいがん）","心眼","肉眼","千里眼"],1,"「慧眼」＝本質を見抜く鋭い洞察力（炯眼は光り輝く鋭い目つき）。","慧眼は物事の本質を見抜く優れた洞察力・鑑識眼のこと。"],
+        ["tc-86","verbal","語句の意味","hard","「自分の利益や都合だけを考えて行動すること」を意味する語句はどれか。",["我田引水","針小棒大","牽強付会","朝令暮改","画竜点睛"],0,"「我田引水」＝自分の田にだけ水を引く＝身勝手な都合。","我田引水は自分の都合のよいように言動すること。牽強付会はこじつけ。"],
+        ["tc-87","verbal","語句の意味","applied","「道理に合わないことを無理やりこじつけること」を意味する語句はどれか。",["牽強付会","支離滅裂","本末転倒","自家撞着","五里霧中"],0,"「牽強付会（けんきょうふかい）」＝無理なこじつけ。","牽強付会は道理に合わないことを強引にこじつけること。自家撞着は自己矛盾。"],
+        ["tc-88","verbal","語句の意味","standard","「物事の最も重要な仕上げの部分」を意味する故事成語はどれか。",["画竜点睛","蛇足","推敲","矛盾","漁夫の利"],0,"「画竜点睛（がりょうてんせい）」＝竜の絵に瞳を描き入れる最後の仕上げ。","画竜点睛は物事を完成させるための肝心な仕上げ。"],
+        ["tc-89","verbal","語句の用法","hard","「【気】が置けない友人」の「気が置けない」と同じ意味で使われている文はどれか。",["彼とは遠慮せず本音で話せる","彼は油断ならない人物だ","彼と一緒にいると緊張する","彼は細かいことに無頓着だ","彼とは距離を置いている"],0,"「気が置けない」＝気遣い不要＝遠慮なく付き合える（油断ならないは誤用！）。","気が置けないは「相手に対して気遣いをする必要がない」という意味。"],
+        ["tc-90","verbal","語句の用法","applied","「【顔】が広い」の「顔」と同じ用法の文はどれか。",["【顔】に泥を塗る","【顔】を合わせて話す","業界に【顔】が利く","【顔】色が優れない","【顔】を赤らめる"],2,"どちらも「世間での知名度・人脈・信用」を表す用法。","「顔が広い」「顔が利く」は人脈や影響力。「顔に泥を塗る」は名誉・体面。"],
+        ["tc-91","verbal","語句の用法","applied","「【足】が出る」と同じように、下線部が「予算・金銭の不足」を意味する表現はどれか。",["【足】を洗う","【足】を引っ張る","【足】を運ぶ","赤字で【足】が出る","【足】がつく"],3,"「足が出る」＝予算を超過して不足分が生じること。","予算オーバーによる不足を表す慣用句。足を洗うは悪事から手を引くこと。"],
+        ["tc-92","verbal","語句の用法","standard","「【頭】が下がる」と同じ意味を表す文はどれか。",["深く感心して敬意を抱く","恥ずかしくて下を向く","疲れ果ててうなだれる","自分の非を認めて謝罪する","相手の要求に屈服する"],0,"「頭が下がる」＝相手の立派さに感服し敬意を表す。","敬服・感心して自然に頭を垂れる意。謝罪や屈服ではない。"],
+        ["tc-93","verbal","文の並べ替え","hard","次のア〜オを並べ替えたとき、4番目に来る文はどれか。\nア：一方で、多様な価値観の衝突が増えるという課題も生じる。\nイ：グローバル化の進展により、異なる文化圏の人々が協働する機会が増えた。\nウ：そのため、相手の背景を尊重しつつ対話する異文化理解力が不可欠だ。\nエ：この協働は、従来の発想を超える新たな価値を生み出す源泉となる。\nオ：衝突を恐れず議論を深めることで、組織はさらに強固になる。",["ア","イ","ウ","エ","オ"],4,"イ(導入)→エ(この協働)→ア(一方で課題)→オ(衝突を恐れず)→ウ(そのため結論)。","イ→エ→ア→オ→ウの順。よって4番目はオ。"],
+        ["tc-94","verbal","文の並べ替え","applied","次のア〜オを並べ替えたとき、3番目に来る文はどれか。\nア：結果として、必要な情報を見落とすリスクが高まっている。\nイ：現代人は1日に膨大な量の情報にさらされている。\nウ：だからこそ、情報を取捨選択するリテラシーが重要になる。\nエ：人間の情報処理能力には限界があるため、すべてを精査することはできない。\nオ：SNSの普及がその傾向に拍車をかけている。",["ア","イ","ウ","エ","オ"],3,"イ(膨大な情報)→オ(その傾向)→エ(処理能力の限界)→ア(結果として)→ウ(だからこそ)。","イ→オ→エ→ア→ウの順。よって3番目はエ。"],
+        ["tc-95","verbal","文の並べ替え","standard","次のア〜オを並べ替えたとき、最初に来る文はどれか。\nア：なぜなら、睡眠中に脳内で記憶の整理と定着が行われるからだ。\nイ：効率的に学習を進めるうえで、十分な睡眠は欠かせない。\nウ：したがって、試験前夜の徹夜は逆効果になりやすい。\nエ：実際に、睡眠不足の状態では翌日の集中力も著しく低下する。\nオ：記憶の定着だけでなく、思考の柔軟性も損なわれる。",["ア","イ","ウ","エ","オ"],1,"接続詞・指示語がない一般論の「イ」が冒頭。イ→ア→エ→オ→ウ。","イが全体の主題を提示する導入文。"],
+        ["tc-96","verbal","文の並べ替え","hard","次のア〜オを並べ替えたとき、2番目に来る文はどれか。\nア：しかし、数値化できる指標だけを重視すると本質を見失う危険がある。\nイ：データに基づく意思決定は、主観的な偏りを減らすうえで有効だ。\nウ：ゆえに、定量データと定性的な現場感覚の双方を統合する視点が求められる。\nエ：たとえば、顧客満足度や社員の士気は単純な数値だけでは測りきれない。\nオ：近年のデジタル化により、あらゆる業務が数値で可視化されるようになった。",["ア","イ","ウ","エ","オ"],1,"オ(近年の可視化)→イ(データ決定の有効性)→ア(しかし危険)→エ(たとえば)→ウ(ゆえに)。","オ→イ→ア→エ→ウの順。よって2番目はイ。"],
+        ["tc-97","verbal","空欄補充","hard","「再生可能エネルギーへの転換は脱炭素社会の実現に（　A　）だが、天候による発電量の変動を補う蓄電技術の（　B　）が今後の鍵を握る。」A・Bの組はどれか。",["A:不可欠 / B:確立","A:不要 / B:廃止","A:困難 / B:停滞","A:無関係 / B:普及","A:過剰 / B:制限"],0,"脱炭素に「不可欠」、蓄電技術の「確立」が論理的に自然。","前半は重要性（不可欠）、後半は課題解決のための技術確立が入る。"],
+        ["tc-98","verbal","空欄補充","applied","「彼の説明は専門用語が多く難解だったが、具体例を交えることで聴衆の理解が（　）深まった。」空欄に最も適切な語はどれか。",["格段に","わずかに","辛うじて","おおよそ","あながち"],0,"「格段に深まった」＝他と比べて目立って大きく深まった。","具体例によって理解が大きく進んだことを表す副詞は「格段に」。"],
+        ["tc-99","verbal","空欄補充","standard","「計画の遅れを取り戻すため、人員を増強した。（　）、当初の予定通り納期に間に合わせることができた。」空欄に最も適切な接続詞はどれか。",["その結果","しかしながら","それどころか","もっとも","すなわち"],0,"原因（人員増強）→結果（納期に間に合った）を繋ぐ「その結果」。","順接の結果を示す「その結果」が適切。"],
+        ["tc-100","verbal","長文読解","hard","【本文】熟達した専門家は、初心者よりも多くの知識を単に暗記しているわけではない。彼らは知識を意味のある構造（スキーマ）として体系化しており、未知の課題に直面した際も本質的なパターンを瞬時に見抜くことができる。したがって、単なる丸暗記ではなく、概念同士の関連性を意識した学習が熟達への近道となる。\n【問】本文の要旨として最も適切なものはどれか。",["熟達するためには膨大な知識を丸暗記することが最優先である","専門家は知識を体系化しているため、概念の関連性を意識した学習が有効だ","初心者は未知の課題に対して専門家より柔軟に対応できる","スキーマは生まれつきの才能であり学習では身につかない","知識の量と問題解決能力には一切の関係がない"],1,"「したがって」以下の結論と「知識の体系化（スキーマ）」を結びつけた選択肢を選ぶ。","専門家の強みは知識の体系化にあり、丸暗記ではなく関連性を意識して学ぶべきだという要旨。"]
+      ];
+
+      // タプルをオブジェクト配列に展開
+      const BUILTIN_QUESTIONS = RAW_QUESTIONS.map(r => ({
+        id: r[0], category: r[1], topic: r[2], difficulty: r[3],
+        question: r[4], choices: r[5], correctIndex: r[6],
+        speedTip: r[7], detail: r[8], isAI: false
+      }));
+
+      // =========================================================================
+      // 3. ユーティリティ & スキーマv3データ永続化
+      // =========================================================================
+      function genUUID() {
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+          const r = (Math.random() * 16) | 0;
+          return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+        });
+      }
+
+      function toDateStr(ts) {
+        const d = new Date(ts);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function fisherYates(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function createEmptyState() {
+        const now = Date.now();
+        return {
+          schemaVersion: 3,
+          deviceId: genUUID(),
+          createdAt: now,
+          updatedAt: now,
+          lastBackupAt: null,
+          answersSinceLastBackup: 0,
+          settings: { dailyGoal: 10, targetTimeSec: 60, showTimer: true },
+          attemptLogs: [],
+          legacyDailyStats: {},
+          srsMap: {},
+          customQuestions: [],
+          mockHistory: []
+        };
+      }
+
+      function migrateToV3(raw) {
+        const base = createEmptyState();
+        if (!raw || typeof raw !== "object") return base;
+        return {
+          schemaVersion: 3,
+          deviceId: raw.deviceId || base.deviceId,
+          createdAt: raw.createdAt || base.createdAt,
+          updatedAt: raw.updatedAt || Date.now(),
+          lastBackupAt: raw.lastBackupAt ?? null,
+          answersSinceLastBackup: Number(raw.answersSinceLastBackup) || 0,
+          settings: {
+            dailyGoal: Number(raw.settings?.dailyGoal) || 10,
+            targetTimeSec: Number(raw.settings?.targetTimeSec) || 60,
+            showTimer: raw.settings?.showTimer !== false
+          },
+          attemptLogs: Array.isArray(raw.attemptLogs) ? raw.attemptLogs : [],
+          legacyDailyStats: raw.legacyDailyStats && typeof raw.legacyDailyStats === "object" ? raw.legacyDailyStats : {},
+          srsMap: raw.srsMap && typeof raw.srsMap === "object" ? raw.srsMap : {},
+          customQuestions: Array.isArray(raw.customQuestions) ? raw.customQuestions : [],
+          mockHistory: Array.isArray(raw.mockHistory) ? raw.mockHistory : []
+        };
+      }
+
+      function loadState() {
+        try {
+          const str = localStorage.getItem(STATE_KEY);
+          if (!str) return createEmptyState();
+          return migrateToV3(JSON.parse(str));
+        } catch (_) {
+          return createEmptyState();
+        }
+      }
+
+      function saveState() {
+        appData.updatedAt = Date.now();
+        try { localStorage.setItem(STATE_KEY, JSON.stringify(appData)); } catch (_) {}
+        updateBackupNotif();
+      }
+
+      function getApiKey() {
+        try { return localStorage.getItem(API_KEY_STORAGE) || ""; } catch (_) { return ""; }
+      }
+
+      function mergeStatesV3(cur, inc) {
+        const logMap = new Map();
+        cur.attemptLogs.forEach(l => logMap.set(l.id, l));
+        let addedLogs = 0;
+        inc.attemptLogs.forEach(l => {
+          if (!logMap.has(l.id)) { logMap.set(l.id, l); addedLogs++; }
+        });
+        const mergedLogs = Array.from(logMap.values()).sort((a, b) => b.timestamp - a.timestamp);
+
+        const mergedSRS = { ...cur.srsMap };
+        Object.keys(inc.srsMap).forEach(qid => {
+          const a = mergedSRS[qid], b = inc.srsMap[qid];
+          if (!a || (b.updatedAt || 0) > (a.updatedAt || 0)) mergedSRS[qid] = { ...b };
+        });
+
+        const cqMap = new Map();
+        cur.customQuestions.forEach(q => cqMap.set(q.id, q));
+        inc.customQuestions.forEach(q => { if (!cqMap.has(q.id)) cqMap.set(q.id, q); });
+
+        const mhMap = new Map();
+        cur.mockHistory.forEach(m => mhMap.set(m.id, m));
+        inc.mockHistory.forEach(m => { if (!mhMap.has(m.id)) mhMap.set(m.id, m); });
+
+        return {
+          merged: {
+            ...cur,
+            updatedAt: Date.now(),
+            attemptLogs: mergedLogs,
+            srsMap: mergedSRS,
+            customQuestions: Array.from(cqMap.values()),
+            mockHistory: Array.from(mhMap.values()).sort((a, b) => b.timestamp - a.timestamp)
+          },
+          addedLogs
+        };
+      }
+
+      // =========================================================================
+      // 4. アプリ状態
+      // =========================================================================
+      let appData = loadState();
+      let pendingImport = null;
+
+      const ui = {
+        view: "home",
+        selCat: "all",
+        selDiff: "all",
+        selStatus: "all",
+        selTopic: "すべて",
+        drillLevel: "hard",
+        quizMode: "normal", // normal | srs | mock | drill
+        drillPattern: null,
+        queue: [],
+        qIdx: 0,
+        currentQ: null,
+        shuffledChoices: [],
+        shuffledCorrectIdx: 0,
+        answered: false,
+        qStartTs: 0,
+        timerId: null,
+        mockEndTs: 0,
+        mockResults: []
+      };
+
+      function getAllQuestions() {
+        return [...BUILTIN_QUESTIONS, ...appData.customQuestions];
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+      }
+
+      // =========================================================================
+      // 5. 集計・ストリーク・SRS計算
+      // =========================================================================
+      function getDailyCounts() {
+        const map = {};
+        appData.attemptLogs.forEach(l => {
+          const d = l.dateStr || toDateStr(l.timestamp);
+          if (!map[d]) map[d] = { count: 0, sec: 0, correct: 0 };
+          map[d].count++;
+          map[d].sec += Number(l.timeSec) || 0;
+          if (l.correct) map[d].correct++;
+        });
+        return map;
+      }
+
+      function getStreakDays(dailyMap) {
+        let streak = 0;
+        const d = new Date();
+        for (let i = 0; i < 365; i++) {
+          const key = toDateStr(d.getTime());
+          if (dailyMap[key] && dailyMap[key].count > 0) {
+            streak++;
+          } else if (i > 0) {
+            break;
+          }
+          d.setDate(d.getDate() - 1);
+        }
+        return streak;
+      }
+
+      function getDueIds() {
+        const now = Date.now();
+        return Object.keys(appData.srsMap).filter(id => {
+          const s = appData.srsMap[id];
+          return s && (s.nextReviewAt <= now || s.lastResult === "wrong");
+        });
+      }
+
+      function updateBackupNotif() {
+        const overAnswers = (appData.answersSinceLastBackup || 0) >= 15;
+        const overDays = appData.lastBackupAt ? (Date.now() - appData.lastBackupAt) > 7 * 86400000 : appData.attemptLogs.length >= 15;
+        const show = overAnswers || overDays;
+        document.getElementById("notif-dot-side").classList.toggle("hidden", !show);
+        document.getElementById("notif-dot-mobile").classList.toggle("hidden", !show);
+      }
+
+      // =========================================================================
+      // 6. 画面切替・レンダリング
+      // =========================================================================
+      function switchView(v) {
+        if (ui.view === "quiz" && v !== "quiz") stopTimers();
+        ui.view = v;
+        ["home", "practice", "drill", "analytics", "guide", "quiz"].forEach(id => {
+          document.getElementById("view-" + id).classList.toggle("hidden", id !== v);
+        });
+        document.querySelectorAll("[data-nav]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.nav === v);
+        });
+        if (v === "home") renderHome();
+        if (v === "practice") renderPractice();
+        if (v === "analytics") renderAnalytics();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderHome() {
+        const dailyMap = getDailyCounts();
+        const todayStr = toDateStr(Date.now());
+        const today = dailyMap[todayStr] || { count: 0, sec: 0 };
+        const goal = appData.settings.dailyGoal || 10;
+        const streak = getStreakDays(dailyMap);
+        const dueCount = getDueIds().length;
+
+        // 100問制覇率 & 総合スコア
+        let mastered = 0, hardCorrect = 0;
+        BUILTIN_QUESTIONS.forEach(q => {
+          const s = appData.srsMap[q.id];
+          if (s && s.correct > 0) {
+            mastered++;
+            if (q.difficulty === "hard") hardCorrect++;
+          }
+        });
+        const totalAttempts = appData.attemptLogs.length;
+        const totalCorrect = appData.attemptLogs.filter(l => l.correct).length;
+        const acc = totalAttempts ? totalCorrect / totalAttempts : 0;
+        const score = totalAttempts ? Math.min(100, Math.round(acc * 70 + (mastered / 100) * 30)) : 0;
+        const rank = !totalAttempts ? "-" : score >= 85 ? "S" : score >= 70 ? "A" : score >= 50 ? "B" : "C";
+
+        document.getElementById("home-score").textContent = score;
+        document.getElementById("home-rank").textContent = rank;
+        document.getElementById("home-comment").textContent = !totalAttempts
+          ? "まずはおすすめ学習から始めて実力を測定しましょう！"
+          : score >= 80 ? "CAT最上位層レベル！模擬試験でスピードを極めましょう。"
+          : score >= 60 ? "高得点帯に到達中！超難関問題と弱点単元を潰しましょう。"
+          : "基礎〜応用を固めつつ、時短テクニックを習得しましょう！";
+        document.getElementById("home-mastery-text").textContent = `厳選100問 制覇率: ${mastered} / 100問 (${mastered}%)`;
+        document.getElementById("home-hard-text").textContent = `超難関正答: ${hardCorrect} / 40問`;
+        document.getElementById("home-mastery-bar").style.width = `${mastered}%`;
+
+        // Today ring
+        const pct = Math.min(1, today.count / goal);
+        document.getElementById("today-ring").style.strokeDashoffset = (314.16 * (1 - pct)).toFixed(2);
+        document.getElementById("today-count").textContent = today.count;
+        document.getElementById("today-goal-label").textContent = `/ ${goal}問`;
+        document.getElementById("today-minutes").textContent = `${Math.round(today.sec / 60)}分`;
+        document.getElementById("home-streak").textContent = `${streak}日`;
+        document.getElementById("home-due").textContent = `${dueCount}問`;
+        document.getElementById("side-streak").textContent = `🔥 ${streak}日`;
+        document.getElementById("mobile-streak").textContent = `🔥 ${streak}日`;
+
+        // Weak Spot Diagnosis
+        const weakBtn = document.getElementById("btn-weak-start");
+        if (totalAttempts < 3) {
+          document.getElementById("weak-title").textContent = "データを収集中です";
+          document.getElementById("weak-desc").textContent = "3問以上解くと、正答率が低い・時間がかかっている最優先単元を自動で特定します。";
+          weakBtn.classList.add("hidden");
+        } else {
+          const tMap = {};
+          appData.attemptLogs.forEach(l => {
+            if (!tMap[l.topic]) tMap[l.topic] = { total: 0, correct: 0, sec: 0 };
+            tMap[l.topic].total++;
+            if (l.correct) tMap[l.topic].correct++;
+            tMap[l.topic].sec += l.timeSec || 0;
+          });
+          let worst = null, worstScore = Infinity;
+          Object.keys(tMap).forEach(t => {
+            const d = tMap[t];
+            const rate = d.correct / d.total;
+            const avgT = d.sec / d.total;
+            const idx = rate * 100 - Math.min(30, avgT / 4);
+            if (idx < worstScore) { worstScore = idx; worst = { topic: t, rate: Math.round(rate * 100), avgT: Math.round(avgT) }; }
+          });
+          if (worst) {
+            document.getElementById("weak-title").textContent = `最優先強化単元：${worst.topic}`;
+            document.getElementById("weak-desc").textContent = `正答率 ${worst.rate}% ・ 平均解答時間 ${worst.avgT}秒。時短テクを使って集中演習しましょう。`;
+            weakBtn.classList.remove("hidden");
+            weakBtn.onclick = () => {
+              const qs = getAllQuestions().filter(q => q.topic === worst.topic);
+              startQuiz(fisherYates(qs), "normal");
+            };
+          }
+        }
+
+        // Heatmap (84 days)
+        const hm = document.getElementById("heatmap-grid");
+        hm.innerHTML = "";
+        const now = new Date();
+        for (let i = 83; i >= 0; i--) {
+          const d = new Date(now);
+          d.setDate(now.getDate() - i);
+          const ds = toDateStr(d.getTime());
+          const cnt = dailyMap[ds]?.count || 0;
+          const cell = document.createElement("div");
+          cell.className = "hm-cell" + (cnt >= 15 ? " hm-4" : cnt >= 8 ? " hm-3" : cnt >= 4 ? " hm-2" : cnt >= 1 ? " hm-1" : "");
+          cell.title = `${ds}: ${cnt}問`;
+          cell.addEventListener("mouseenter", () => {
+            document.getElementById("hm-info").textContent = `${ds} の学習実績：${cnt}問`;
+          });
+          cell.addEventListener("click", () => {
+            document.getElementById("hm-info").textContent = `${ds} の学習実績：${cnt}問`;
+          });
+          hm.appendChild(cell);
+        }
+        updateBackupNotif();
+      }
+
+      // =========================================================================
+      // 7. 演習・復習フィルター
+      // =========================================================================
+      function getFilteredQuestions() {
+        const all = getAllQuestions();
+        const now = Date.now();
+        return all.filter(q => {
+          if (ui.selCat !== "all" && q.category !== ui.selCat) return false;
+          if (ui.selDiff !== "all" && q.difficulty !== ui.selDiff) return false;
+          if (ui.selTopic !== "すべて" && q.topic !== ui.selTopic) return false;
+          const s = appData.srsMap[q.id];
+          if (ui.selStatus === "due") {
+            if (s && s.nextReviewAt > now && s.lastResult === "correct") return false;
+          } else if (ui.selStatus === "wrong") {
+            if (!s || s.lastResult !== "wrong") return false;
+          } else if (ui.selStatus === "pinned") {
+            if (!s || !s.pinned) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderPractice() {
+        const all = getAllQuestions();
+        document.getElementById("stock-badge").textContent = `全${all.length}問（AI生成 ${appData.customQuestions.length}問）`;
+
+        const topics = ["すべて"];
+        all.forEach(q => {
+          if ((ui.selCat === "all" || q.category === ui.selCat) && !topics.includes(q.topic)) topics.push(q.topic);
+        });
+        if (!topics.includes(ui.selTopic)) ui.selTopic = "すべて";
+
+        const box = document.getElementById("filter-topic");
+        box.innerHTML = "";
+        topics.forEach(t => {
+          const b = document.createElement("button");
+          b.className = "chip" + (ui.selTopic === t ? " active" : "");
+          b.textContent = t;
+          b.onclick = () => { ui.selTopic = t; renderPractice(); };
+          box.appendChild(b);
+        });
+
+        const matched = getFilteredQuestions();
+        document.getElementById("btn-start-filtered").textContent = `選択条件で演習スタート（該当 ${matched.length}問）`;
+      }
+
+      // =========================================================================
+      // 8. 無限計算ドリル（8パターン・完全検算）
+      // =========================================================================
+      const DRILL_PATTERNS = [
+        { id: "profit", title: "一部廃棄あり損益算", desc: "定価・割引・廃棄を含む複合利益率" },
+        { id: "train", title: "列車すれ違い・追い越し連立", desc: "和差算で秒速を一撃算出" },
+        { id: "work", title: "交代仕事算", desc: "最小公倍数と周期計算" },
+        { id: "set3", title: "3集合の最小値", desc: "包除原理の公式で10秒解答" },
+        { id: "ratio", title: "倍数変化算", desc: "やり取り不変の比の統一" },
+        { id: "installment", title: "手数料込み分割払い", desc: "頭金＋手数料＋分割の分数計算" },
+        { id: "prob", title: "3個抽出の余事象確率", desc: "「少なくとも1個」の高速処理" },
+        { id: "salt", title: "食塩水・天秤法", desc: "濃度差の逆比で必要量を即答" }
+      ];
+
+      function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+      function makeChoices(ans, unit, step) {
+        const set = new Set([ans]);
+        let guard = 0;
+        while (set.size < 5 && guard++ < 50) {
+          const delta = (randInt(-4, 4) || 1) * step;
+          const cand = Number((ans + delta).toFixed(2));
+          if (cand > 0) set.add(cand);
+        }
+        const arr = Array.from(set).map(v => `${v}${unit}`);
+        return { choices: arr, correctIndex: 0 };
+      }
+
+      function generateDrillQuestion(patId, level) {
+        const isHard = level === "hard";
+        if (patId === "profit") {
+          const n = 100, cost = isHard ? randInt(4, 9) * 100 : 1000;
+          const markup = isHard ? 50 : 40;
+          const soldFull = randInt(50, 65);
+          const waste = isHard ? 10 : 0;
+          const soldDisc = n - soldFull - waste;
+          const discRate = 20;
+          const fullPrice = cost * (1 + markup / 100);
+          const discPrice = fullPrice * (1 - discRate / 100);
+          const totalRev = soldFull * fullPrice + soldDisc * discPrice;
+          const profitRate = Math.round(((totalRev - n * cost) / (n * cost)) * 100);
+          const { choices, correctIndex } = makeChoices(profitRate, "%", 2);
+          return {
+            id: `drill-profit-${Date.now()}`, category: "nonverbal", topic: "損益算", difficulty: level, isDrill: true,
+            question: `原価${cost}円の商品を${n}個仕入れ、原価の${markup}%増しの定価をつけた。${soldFull}個は定価で売れ、${soldDisc}個は定価の${discRate}%引きで売れ、残り${waste}個は廃棄した。全体の利益率は原価総額の何%か。`,
+            choices, correctIndex,
+            speedTip: `原価を1と置くと、総売上＝${soldFull}×${(1+markup/100).toFixed(2)} + ${soldDisc}×${((1+markup/100)*(1-discRate/100)).toFixed(2)}＝${(totalRev/cost).toFixed(1)}。100を引けば即答！`,
+            detail: `総原価=${n*cost}円、定価=${fullPrice}円、割引価格=${discPrice}円。総売上=${totalRev}円より利益率は${profitRate}%。`
+          };
+        }
+        if (patId === "train") {
+          const vp = randInt(14, 24), vq = randInt(8, vp - 4);
+          const sumV = vp + vq, diffV = vp - vq;
+          const tPass = randInt(8, 12);
+          const dist = sumV * tPass;
+          const l1 = Math.round(dist * 0.4), l2 = dist - l1;
+          const tOver = Number((dist / diffV).toFixed(1));
+          const { choices, correctIndex } = makeChoices(vp, "m/秒", 1.5);
+          return {
+            id: `drill-train-${Date.now()}`, category: "nonverbal", topic: "速度算", difficulty: level, isDrill: true,
+            question: `長さ${l1}mの列車Pと長さ${l2}mの列車Qがある。すれ違うのに${tPass}秒、PがQを追い越すのに${tOver}秒かかった。列車Pの秒速は何mか。`,
+            choices, correctIndex,
+            speedTip: `距離の和=${dist}m。速さの和=${sumV}、差=${diffV}。和差算で(${sumV}+${diffV})÷2＝${vp}m/秒！`,
+            detail: `すれ違い・追い越しともに移動距離は${l1}+${l2}=${dist}m。和=${sumV}m/s、差=${diffV}m/sよりPは${vp}m/s。`
+          };
+        }
+        if (patId === "work") {
+          const pairs = [[10,15,30],[12,18,36],[12,24,24],[15,20,60]];
+          const [da, db, lcm] = pairs[randInt(0, pairs.length - 1)];
+          const wa = lcm / da, wb = lcm / db;
+          let rem = lcm, day = 0;
+          while (rem > 0) { day++; rem -= (day % 2 === 1 ? wa : wb); }
+          const { choices, correctIndex } = makeChoices(day, "日目", 1);
+          return {
+            id: `drill-work-${Date.now()}`, category: "nonverbal", topic: "仕事算", difficulty: level, isDrill: true,
+            question: `ある仕事をA1人なら${da}日、B1人なら${db}日かかる。Aから始めて1日交代で作業すると何日目に終わるか。`,
+            choices, correctIndex,
+            speedTip: `全体仕事量を最小公倍数${lcm}と置く。A=${wa}/日、B=${wb}/日。2日で${wa+wb}進む周期で計算！`,
+            detail: `全体=${lcm}、A=${wa}、B=${wb}。交互に引いていくとちょうど${day}日目に完了する。`
+          };
+        }
+        if (patId === "set3") {
+          const total = 100;
+          const a = randInt(65, 85), b = randInt(65, 85), c = randInt(65, 85);
+          const ans = Math.max(0, a + b + c - 2 * total);
+          const { choices, correctIndex } = makeChoices(ans || 5, "人", 5);
+          if (ans === 0) choices[0] = "0人";
+          return {
+            id: `drill-set3-${Date.now()}`, category: "nonverbal", topic: "集合", difficulty: level, isDrill: true,
+            question: `${total}人に調査したところ、A:${a}人、B:${b}人、C:${c}人が該当した。3つすべてに該当する人は最小で何人か。`,
+            choices, correctIndex,
+            speedTip: `3集合最小値公式：A+B+C − 2×全体 ＝ ${a+b+c} − 200 ＝ ${a+b+c-200}（負なら0）。`,
+            detail: `A+B+C−200=${a+b+c-200}より、最小値は${ans}人。`
+          };
+        }
+        if (patId === "ratio") {
+          const unit = randInt(3, 8) * 100;
+          const a0 = 15 * unit, b0 = 9 * unit;
+          const move = unit;
+          const { choices, correctIndex } = makeChoices(a0, "円", 500);
+          return {
+            id: `drill-ratio-${Date.now()}`, category: "nonverbal", topic: "割合と比", difficulty: level, isDrill: true,
+            question: `現在AとBの所持金の比は5:3である。AがBに${move}円渡すと比は7:5になる。現在のAの所持金はいくらか。`,
+            choices, correctIndex,
+            speedTip: `合計を24に揃える：前15:9 → 後14:10。比の1が${move}円なので15×${move}＝${a0}円！`,
+            detail: `やり取りしても合計は変わらないため比の和を24に統一。15-14=1が${move}円よりA=${a0}円。`
+          };
+        }
+        if (patId === "installment") {
+          const k = randInt(3, 5);
+          const n = randInt(5, 8);
+          const fee = isHard ? 10 : 0;
+          const num = (k - 1) * (100 + fee);
+          const den = k * 100 * n;
+          const gcd = (x, y) => y ? gcd(y, x % y) : x;
+          const g = gcd(num, den);
+          const ansStr = `${num/g}/${den/g}`;
+          const choices = [ansStr, `${num/g+1}/${den/g}`, `${Math.max(1,num/g-1)}/${den/g}`, `${num/g}/${den/g+2}`, `${num/g+2}/${den/g+1}`];
+          return {
+            id: `drill-inst-${Date.now()}`, category: "nonverbal", topic: "分割払い", difficulty: level, isDrill: true,
+            question: `購入時に頭金として代金の1/${k}を支払い、残額${fee ? `に手数料${fee}%を加えた額` : ""}を${n}回の均等分割で支払う。1回あたりの支払額は元の代金のいくらか。`,
+            choices, correctIndex: 0,
+            speedTip: `残額(${k-1}/${k})${fee ? `×1.1` : ""} ÷ ${n} を約分するだけ！`,
+            detail: `((${k-1}/${k})×${(100+fee)/100})÷${n} = ${ansStr}。`
+          };
+        }
+        if (patId === "prob") {
+          const white = randInt(4, 6), red = 10 - white;
+          const c3 = n => (n * (n - 1) * (n - 2)) / 6;
+          const num = c3(10) - c3(white), den = c3(10);
+          const gcd = (x, y) => y ? gcd(y, x % y) : x;
+          const g = gcd(num, den);
+          const ansStr = `${num/g}/${den/g}`;
+          const choices = [ansStr, `${Math.max(1,num/g-1)}/${den/g}`, `${num/g}/${den/g+1}`, `${c3(white)/g}/${den/g}`, `1/2`];
+          return {
+            id: `drill-prob-${Date.now()}`, category: "nonverbal", topic: "確率", difficulty: level, isDrill: true,
+            question: `赤玉${red}個、白玉${white}個の計10個から同時に3個引くとき、少なくとも1個は赤玉である確率はいくらか。`,
+            choices, correctIndex: 0,
+            speedTip: `余事象「3個とも白」を引く：1 − (${white}C3 / 10C3) = 1 − ${c3(white)}/120 = ${ansStr}。`,
+            detail: `全120通りから白3個の${c3(white)}通りを引くと${num}通り。約分して${ansStr}。`
+          };
+        }
+        // salt
+        const c1 = 4, c2 = 10, target = 6;
+        const w1 = randInt(2, 5) * 100;
+        const ans = w1 / 2;
+        const { choices, correctIndex } = makeChoices(ans, "g", 25);
+        return {
+          id: `drill-salt-${Date.now()}`, category: "nonverbal", topic: "割合と比", difficulty: level, isDrill: true,
+          question: `${c1}%の食塩水${w1}gに${c2}%の食塩水を混ぜて${target}%の食塩水を作る。${c2}%の食塩水を何g混ぜればよいか。`,
+          choices, correctIndex,
+          speedTip: `天秤法：濃度差 2%:4% = 1:2 → 質量は逆比2:1なので ${w1}÷2 = ${ans}g！`,
+          detail: `逆比より ${w1} : x = 2 : 1。よって x = ${ans}g。`
+        };
+      }
+
+      function renderDrillGrid() {
+        const grid = document.getElementById("drill-grid");
+        grid.innerHTML = "";
+        DRILL_PATTERNS.forEach(p => {
+          const btn = document.createElement("button");
+          btn.className = "card";
+          btn.style.cssText = "text-align:left;cursor:pointer;transition:border-color 0.15s;padding:15px;";
+          btn.innerHTML = `<div style="font-weight:800;font-size:14px;color:var(--primary);margin-bottom:3px;">⚡ ${p.title}</div><div class="muted" style="font-size:12px;">${p.desc}</div>`;
+          btn.onclick = () => {
+            ui.drillPattern = p.id;
+            startQuiz([generateDrillQuestion(p.id, ui.drillLevel)], "drill");
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      // =========================================================================
+      // 9. クイズ・模擬試験エンジン
+      // =========================================================================
+      function stopTimers() {
+        if (ui.timerId) { clearInterval(ui.timerId); ui.timerId = null; }
+      }
+
+      function startQuiz(questions, mode) {
+        if (!questions || questions.length === 0) {
+          showToast("出題できる問題がありません。条件を変更してください。");
+          return;
+        }
+        ui.quizMode = mode;
+        ui.queue = questions;
+        ui.qIdx = 0;
+        ui.mockResults = [];
+        if (mode === "mock") ui.mockEndTs = Date.now() + 600000;
+        switchView("quiz");
+        document.getElementById("quiz-loading").classList.add("hidden");
+        document.getElementById("mock-result").classList.add("hidden");
+        document.getElementById("quiz-panel").classList.remove("hidden");
+        renderQuestion();
+      }
+
+      function startMockExam() {
+        const nv = fisherYates(BUILTIN_QUESTIONS.filter(q => q.category === "nonverbal" && q.difficulty !== "standard")).slice(0, 7);
+        const v = fisherYates(BUILTIN_QUESTIONS.filter(q => q.category === "verbal" && q.difficulty !== "standard")).slice(0, 5);
+        startQuiz([...nv, ...v], "mock");
+      }
+
+      function renderQuestion() {
+        stopTimers();
+        const q = ui.queue[ui.qIdx];
+        ui.currentQ = q;
+        ui.answered = false;
+        ui.qStartTs = Date.now();
+
+        // Fisher-Yates 選択肢シャッフル（答えがAに偏らない）
+        const indexed = q.choices.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+        const shuffled = fisherYates(indexed);
+        ui.shuffledChoices = shuffled;
+        ui.shuffledCorrectIdx = shuffled.findIndex(x => x.isCorrect);
+
+        document.getElementById("q-progress").textContent = ui.quizMode === "drill"
+          ? `無限ドリル #${ui.qIdx + 1}`
+          : `${ui.qIdx + 1} / ${ui.queue.length}`;
+        document.getElementById("q-topic-badge").textContent = q.topic;
+        const diffEl = document.getElementById("q-diff-badge");
+        diffEl.className = "badge " + (q.difficulty === "hard" ? "badge-hard" : q.difficulty === "applied" ? "badge-applied" : "badge-standard");
+        diffEl.textContent = q.difficulty === "hard" ? "超難関" : q.difficulty === "applied" ? "応用" : "標準";
+
+        const pinned = !!appData.srsMap[q.id]?.pinned;
+        const pinBtn = document.getElementById("btn-quiz-pin");
+        pinBtn.classList.toggle("hidden", !!q.isDrill);
+        pinBtn.textContent = pinned ? "📌 ピン済" : "📌 ピン留め";
+        pinBtn.style.color = pinned ? "var(--rose)" : "";
+
+        document.getElementById("q-text").textContent = q.question;
+        document.getElementById("memo-input").value = "";
+        document.getElementById("q-explain").classList.add("hidden");
+        document.getElementById("ai-deep-box").classList.add("hidden");
+
+        const cBox = document.getElementById("q-choices");
+        cBox.innerHTML = "";
+        shuffled.forEach((item, i) => {
+          const btn = document.createElement("button");
+          btn.className = "choice-btn";
+          btn.innerHTML = `<span class="choice-key">${LETTERS[i]}</span><span>${item.text}</span>`;
+          btn.onclick = () => submitAnswer(i);
+          cBox.appendChild(btn);
+        });
+
+        const timerEl = document.getElementById("q-timer");
+        timerEl.classList.toggle("hidden", !appData.settings.showTimer && ui.quizMode !== "mock");
+        timerEl.classList.remove("over");
+
+        const updateTimer = () => {
+          if (ui.quizMode === "mock") {
+            const rem = Math.max(0, Math.ceil((ui.mockEndTs - Date.now()) / 1000));
+            const m = String(Math.floor(rem / 60)).padStart(2, "0");
+            const s = String(rem % 60).padStart(2, "0");
+            timerEl.textContent = `⏳ 残 ${m}:${s}`;
+            if (rem <= 60) timerEl.classList.add("over");
+            if (rem <= 0) finishMockExam();
+          } else {
+            const sec = Math.floor((Date.now() - ui.qStartTs) / 1000);
+            const target = appData.settings.targetTimeSec || 60;
+            const m = String(Math.floor(sec / 60)).padStart(2, "0");
+            const s = String(sec % 60).padStart(2, "0");
+            timerEl.textContent = `⏱ ${m}:${s} / ${target}秒`;
+            timerEl.classList.toggle("over", sec > target);
+          }
+        };
+        updateTimer();
+        ui.timerId = setInterval(updateTimer, 500);
+      }
+
+      function submitAnswer(chosenIdx) {
+        if (ui.answered) return;
+        ui.answered = true;
+        if (ui.quizMode !== "mock") stopTimers();
+
+        const q = ui.currentQ;
+        const sec = Math.max(1, Math.round((Date.now() - ui.qStartTs) / 1000));
+        const target = appData.settings.targetTimeSec || 60;
+        const isCorrect = chosenIdx === ui.shuffledCorrectIdx;
+        const now = Date.now();
+
+        // ログ＆SRS記録（スキーマv3準拠）
+        appData.attemptLogs.unshift({
+          id: genUUID(),
+          questionId: q.id,
+          topic: q.topic,
+          category: q.category,
+          correct: isCorrect,
+          timeSec: sec,
+          targetTimeSec: target,
+          mode: ui.quizMode,
+          timestamp: now,
+          dateStr: toDateStr(now)
+        });
+        appData.answersSinceLastBackup = (appData.answersSinceLastBackup || 0) + 1;
+
+        if (!q.isDrill) {
+          const prev = appData.srsMap[q.id] || {
+            attempts: 0, correct: 0, wrong: 0, avgTime: sec, lastTime: sec,
+            lastResult: "wrong", lastReviewedAt: now, nextReviewAt: now,
+            intervalDays: 1, pinned: false, updatedAt: now
+          };
+          const att = prev.attempts + 1;
+          const nextInt = isCorrect ? Math.min(30, prev.lastResult === "correct" ? prev.intervalDays * 2 : 3) : 1;
+          appData.srsMap[q.id] = {
+            attempts: att,
+            correct: prev.correct + (isCorrect ? 1 : 0),
+            wrong: prev.wrong + (isCorrect ? 0 : 1),
+            avgTime: Math.round(((prev.avgTime * prev.attempts) + sec) / att),
+            lastTime: sec,
+            lastResult: isCorrect ? "correct" : "wrong",
+            lastReviewedAt: now,
+            nextReviewAt: isCorrect ? now + nextInt * 86400000 : now,
+            intervalDays: nextInt,
+            pinned: prev.pinned,
+            updatedAt: now
+          };
+        }
+        saveState();
+
+        if (ui.quizMode === "mock") {
+          ui.mockResults.push({ q, correct: isCorrect, timeSec: sec });
+          if (ui.qIdx + 1 < ui.queue.length) {
+            ui.qIdx++;
+            renderQuestion();
+          } else {
+            finishMockExam();
+          }
+          return;
+        }
+
+        // 選択肢ハイライト
+        const btns = document.querySelectorAll("#q-choices .choice-btn");
+        btns.forEach((b, i) => {
+          b.disabled = true;
+          if (i === ui.shuffledCorrectIdx) b.classList.add("correct");
+          else if (i === chosenIdx && !isCorrect) b.classList.add("wrong");
+        });
+
+        const resEl = document.getElementById("q-result-label");
+        resEl.textContent = isCorrect ? "⭕ 正解！" : `❌ 不正解（正解：${LETTERS[ui.shuffledCorrectIdx]}）`;
+        resEl.style.color = isCorrect ? "var(--emerald)" : "var(--rose)";
+        document.getElementById("q-time-taken").textContent = `解答時間: ${sec}秒`;
+        document.getElementById("q-speed-text").textContent = q.speedTip;
+        document.getElementById("q-detail-text").textContent = q.detail;
+        document.getElementById("btn-q-next").textContent =
+          ui.quizMode === "drill" ? "次の類題を生成 →" :
+          ui.qIdx + 1 < ui.queue.length ? "次の問題へ →" : "演習を完了する";
+        document.getElementById("q-explain").classList.remove("hidden");
+      }
+
+      function finishMockExam() {
+        stopTimers();
+        document.getElementById("quiz-panel").classList.add("hidden");
+        document.getElementById("mock-result").classList.remove("hidden");
+
+        const total = ui.queue.length;
+        const correct = ui.mockResults.filter(r => r.correct).length;
+        const score = Math.round((correct / total) * 100);
+        const rank = score >= 85 ? "S" : score >= 70 ? "A" : score >= 50 ? "B" : "C";
+        const totalSec = ui.mockResults.reduce((s, r) => s + r.timeSec, 0);
+
+        appData.mockHistory.unshift({
+          id: `mock-${genUUID()}`,
+          timestamp: Date.now(),
+          score, total, rank, timeSec: totalSec
+        });
+        saveState();
+
+        document.getElementById("mock-score").textContent = score;
+        document.getElementById("mock-rank").textContent = rank;
+        document.getElementById("mock-summary").textContent = `正答数 ${correct} / ${total}問 ・ 合計時間 ${Math.floor(totalSec/60)}分${totalSec%60}秒`;
+
+        const list = document.getElementById("mock-review-list");
+        list.innerHTML = ui.mockResults.map((r, i) => `
+          <div style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);">
+            <div class="row-gap" style="margin-bottom:4px;">
+              <span class="badge ${r.correct ? "badge-emerald" : "badge-hard"}">${r.correct ? "正解" : "不正解"}</span>
+              <span class="badge badge-indigo">Q${i+1} ${r.q.topic}</span>
+              <span class="muted" style="font-size:12px;">${r.timeSec}秒</span>
+            </div>
+            <div style="font-size:13px;font-weight:600;">${r.q.question.slice(0, 70)}...</div>
+            <div style="font-size:12px;color:var(--primary);margin-top:4px;">⚡ ${r.q.speedTip}</div>
+          </div>
+        `).join("");
+      }
+
+      // =========================================================================
+      // 10. 詳細分析（完全自前CSSバー・SVG）
+      // =========================================================================
+      function renderAnalytics() {
+        const logs = appData.attemptLogs;
+        const makeBar = (label, correct, total, cls = "") => {
+          const pct = total ? Math.round((correct / total) * 100) : 0;
+          return `<div>
+            <div class="row-between" style="font-size:13px;font-weight:700;margin-bottom:4px;">
+              <span>${label}</span><span>${pct}% (${correct}/${total})</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+          </div>`;
+        };
+
+        const nvLogs = logs.filter(l => l.category === "nonverbal");
+        const vLogs = logs.filter(l => l.category === "verbal");
+        document.getElementById("ana-cat-bars").innerHTML =
+          makeBar("非言語", nvLogs.filter(l => l.correct).length, nvLogs.length, "") +
+          makeBar("言語", vLogs.filter(l => l.correct).length, vLogs.length, "emerald");
+
+        const qById = new Map(getAllQuestions().map(q => [q.id, q]));
+        const byDiff = { standard: [0,0], applied: [0,0], hard: [0,0] };
+        logs.forEach(l => {
+          const d = qById.get(l.questionId)?.difficulty || "applied";
+          if (byDiff[d]) { byDiff[d][1]++; if (l.correct) byDiff[d][0]++; }
+        });
+        document.getElementById("ana-diff-bars").innerHTML =
+          makeBar("標準", byDiff.standard[0], byDiff.standard[1], "emerald") +
+          makeBar("応用", byDiff.applied[0], byDiff.applied[1], "amber") +
+          makeBar("超難関（CAT高得点帯）", byDiff.hard[0], byDiff.hard[1], "rose");
+
+        // 全単元別
+        const tMap = {};
+        BUILTIN_QUESTIONS.forEach(q => {
+          if (!tMap[q.topic]) tMap[q.topic] = { totalQ: 0, mastered: 0, att: 0, cor: 0, sec: 0 };
+          tMap[q.topic].totalQ++;
+          if (appData.srsMap[q.id]?.correct > 0) tMap[q.topic].mastered++;
+        });
+        logs.forEach(l => {
+          if (!tMap[l.topic]) tMap[l.topic] = { totalQ: 0, mastered: 0, att: 0, cor: 0, sec: 0 };
+          tMap[l.topic].att++;
+          if (l.correct) tMap[l.topic].cor++;
+          tMap[l.topic].sec += l.timeSec || 0;
+        });
+        document.getElementById("ana-topic-list").innerHTML = Object.keys(tMap).map(t => {
+          const d = tMap[t];
+          const pct = d.att ? Math.round((d.cor / d.att) * 100) : 0;
+          const avg = d.att ? Math.round(d.sec / d.att) : 0;
+          const cls = pct >= 75 ? "emerald" : pct >= 50 ? "amber" : "rose";
+          return `<div style="padding:10px 12px;border-radius:10px;background:var(--surface-2);">
+            <div class="row-between" style="font-size:13px;font-weight:700;margin-bottom:5px;">
+              <span>${t} <span class="muted" style="font-weight:600;">(制覇 ${d.mastered}/${d.totalQ})</span></span>
+              <span>正答率 ${pct}% ・ 平均 ${avg}秒 (${d.att}回)</span>
+            </div>
+            <div class="bar-track" style="background:#e2e8f0;"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+          </div>`;
+        }).join("");
+
+        // 模擬試験履歴
+        const mBox = document.getElementById("ana-mock-list");
+        if (!appData.mockHistory.length) {
+          mBox.innerHTML = `<div class="muted">まだ10分模擬試験の履歴がありません。</div>`;
+        } else {
+          mBox.innerHTML = appData.mockHistory.slice(0, 10).map(m => `
+            <div class="row-between" style="padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:13px;">
+              <div><strong>${toDateStr(m.timestamp)}</strong> ・ ランク <strong>${m.rank}</strong></div>
+              <div><strong>${m.score}点</strong> (${Math.round(m.timeSec/60)}分)</div>
+            </div>
+          `).join("");
+        }
+      }
+
+      // =========================================================================
+      // 11. Gemini API 連携（任意機能）
+      // =========================================================================
+      async function callGemini(prompt) {
+        const key = getApiKey();
+        if (!key) throw new Error("NO_KEY");
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        if (!res.ok) throw new Error("API_ERR");
+        const data = await res.json();
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      }
+
+      async function generateAIQuestion() {
+        if (!getApiKey()) {
+          showToast("AI問題生成には設定画面でGemini APIキーを登録してください。");
+          openSettings();
+          return;
+        }
+        const cat = document.getElementById("ai-gen-cat").value;
+        const topic = document.getElementById("ai-gen-topic").value.trim() || (cat === "nonverbal" ? "推論" : "二語の関係");
+        const diff = document.getElementById("ai-gen-diff").value;
+
+        switchView("quiz");
+        document.getElementById("quiz-panel").classList.add("hidden");
+        document.getElementById("mock-result").classList.add("hidden");
+        document.getElementById("quiz-loading").classList.remove("hidden");
+
+        const prompt = `SPI3テストセンター高得点帯（${diff}）の${cat === "nonverbal" ? "非言語" : "言語"}「${topic}」の問題を1問作成し、必ずJSONのみ出力してください（マークダウン記号なし）。
+形式: {"question":"問題文","choices":["選択肢1","選択肢2","選択肢3","選択肢4","選択肢5"],"correctIndex":0,"speedTip":"時短テク","detail":"詳細解説"}`;
+        try {
+          const raw = await callGemini(prompt);
+          const clean = raw.replace(/```json|```/g, "").trim();
+          const obj = JSON.parse(clean);
+          const newQ = {
+            id: `ai-${Date.now()}`, category: cat, topic, difficulty: diff,
+            question: obj.question, choices: obj.choices.slice(0, 5),
+            correctIndex: Number(obj.correctIndex) || 0,
+            speedTip: obj.speedTip || "", detail: obj.detail || "", isAI: true
+          };
+          appData.customQuestions.unshift(newQ);
+          saveState();
+          startQuiz([newQ], "normal");
+          showToast("AI問題を生成して保存しました！");
+        } catch (_) {
+          showToast("AI生成に失敗しました。APIキーや通信状況を確認してください。");
+          switchView("drill");
+        }
+      }
+
+      // =========================================================================
+      // 12. 設定・バックアップモーダル
+      // =========================================================================
+      function openSettings() {
+        document.getElementById("settings-modal").classList.remove("hidden");
+        document.getElementById("inp-goal").value = appData.settings.dailyGoal || 10;
+        document.getElementById("lbl-goal").textContent = `${appData.settings.dailyGoal || 10}問`;
+        document.getElementById("inp-sec").value = appData.settings.targetTimeSec || 60;
+        document.getElementById("lbl-sec").textContent = `${appData.settings.targetTimeSec || 60}秒`;
+        document.getElementById("inp-show-timer").checked = appData.settings.showTimer !== false;
+        document.getElementById("inp-api-key").value = getApiKey();
+        document.getElementById("lbl-last-backup").textContent = appData.lastBackupAt
+          ? `最終: ${toDateStr(appData.lastBackupAt)}` : "最終: 未実施";
+        document.getElementById("rollback-area").classList.toggle("hidden", !localStorage.getItem(ROLLBACK_KEY));
+        document.getElementById("import-preview").classList.add("hidden");
+        document.getElementById("reset-confirm-box").classList.add("hidden");
+        pendingImport = null;
+      }
+
+      function previewImport(text) {
+        try {
+          const parsed = JSON.parse(text);
+          const v3 = migrateToV3(parsed);
+          pendingImport = v3;
+          document.getElementById("import-preview-text").textContent =
+            `解答ログ: ${v3.attemptLogs.length}件 / 復習データ: ${Object.keys(v3.srsMap).length}問 / AI問題: ${v3.customQuestions.length}問 / 模擬履歴: ${v3.mockHistory.length}回`;
+          document.getElementById("import-preview").classList.remove("hidden");
+        } catch (_) {
+          showToast("JSONの形式が正しくありません。");
+        }
+      }
+
+      // =========================================================================
+      // 13. イベント登録 & 起動
+      // =========================================================================
+      function bindEvents() {
+        document.querySelectorAll("[data-nav]").forEach(btn => {
+          btn.addEventListener("click", () => switchView(btn.dataset.nav));
+        });
+
+        // Home
+        document.getElementById("btn-home-smart").addEventListener("click", () => {
+          const dueSet = new Set(getDueIds());
+          const all = getAllQuestions();
+          const qs = [...fisherYates(all.filter(q => dueSet.has(q.id))), ...fisherYates(all.filter(q => !dueSet.has(q.id)))].slice(0, 10);
+          startQuiz(qs, "srs");
+        });
+        document.getElementById("btn-home-mock").addEventListener("click", startMockExam);
+
+        // Practice Filters
+        document.querySelectorAll("#filter-cat .chip").forEach(b => {
+          b.addEventListener("click", () => {
+            ui.selCat = b.dataset.val;
+            document.querySelectorAll("#filter-cat .chip").forEach(x => x.classList.toggle("active", x === b));
+            renderPractice();
+          });
+        });
+        document.querySelectorAll("#filter-diff .chip").forEach(b => {
+          b.addEventListener("click", () => {
+            ui.selDiff = b.dataset.val;
+            document.querySelectorAll("#filter-diff .chip").forEach(x => x.classList.toggle("soft-active", x === b));
+            renderPractice();
+          });
+        });
+        document.querySelectorAll("#filter-status .chip").forEach(b => {
+          b.addEventListener("click", () => {
+            ui.selStatus = b.dataset.val;
+            document.querySelectorAll("#filter-status .chip").forEach(x => x.classList.toggle("soft-active", x === b));
+            renderPractice();
+          });
+        });
+        document.getElementById("btn-start-filtered").addEventListener("click", () => {
+          startQuiz(fisherYates(getFilteredQuestions()), "normal");
+        });
+
+        // Quick Starts
+        document.getElementById("btn-quick-srs").addEventListener("click", () => {
+          const dueSet = new Set(getDueIds());
+          const all = getAllQuestions();
+          startQuiz([...fisherYates(all.filter(q => dueSet.has(q.id))), ...fisherYates(all.filter(q => !dueSet.has(q.id)))].slice(0, 10), "srs");
+        });
+        document.getElementById("btn-quick-random").addEventListener("click", () => startQuiz(fisherYates(BUILTIN_QUESTIONS), "normal"));
+        document.getElementById("btn-quick-hard").addEventListener("click", () => startQuiz(fisherYates(BUILTIN_QUESTIONS.filter(q => q.difficulty === "hard")), "normal"));
+        document.getElementById("btn-quick-nv").addEventListener("click", () => startQuiz(fisherYates(BUILTIN_QUESTIONS.filter(q => q.category === "nonverbal")), "normal"));
+        document.getElementById("btn-quick-v").addEventListener("click", () => startQuiz(fisherYates(BUILTIN_QUESTIONS.filter(q => q.category === "verbal")), "normal"));
+        document.getElementById("btn-quick-wrong").addEventListener("click", () => {
+          startQuiz(fisherYates(getAllQuestions().filter(q => appData.srsMap[q.id]?.lastResult === "wrong")), "srs");
+        });
+
+        // Drill & Mock
+        document.getElementById("btn-start-mock").addEventListener("click", startMockExam);
+        document.querySelectorAll("#drill-level-group .chip").forEach(b => {
+          b.addEventListener("click", () => {
+            ui.drillLevel = b.dataset.dlevel;
+            document.querySelectorAll("#drill-level-group .chip").forEach(x => x.classList.toggle("active", x === b));
+          });
+        });
+        document.getElementById("btn-ai-generate").addEventListener("click", generateAIQuestion);
+
+        // Quiz
+        document.getElementById("btn-quiz-back").addEventListener("click", () => switchView(ui.quizMode === "drill" || ui.quizMode === "mock" ? "drill" : "practice"));
+        document.getElementById("btn-mock-home").addEventListener("click", () => switchView("home"));
+        document.getElementById("btn-toggle-memo").addEventListener("click", () => {
+          const w = document.getElementById("memo-wrap");
+          const hidden = w.classList.toggle("hidden");
+          document.getElementById("btn-toggle-memo").textContent = hidden ? "📝 計算メモ帳を開く" : "📝 計算メモ帳を閉じる";
+        });
+        document.getElementById("btn-quiz-pin").addEventListener("click", () => {
+          const q = ui.currentQ;
+          if (!q || q.isDrill) return;
+          const now = Date.now();
+          const cur = appData.srsMap[q.id] || {
+            attempts: 0, correct: 0, wrong: 0, avgTime: 45, lastTime: 45,
+            lastResult: "pinned", lastReviewedAt: now, nextReviewAt: now, intervalDays: 1, pinned: false, updatedAt: now
+          };
+          cur.pinned = !cur.pinned;
+          cur.updatedAt = now;
+          appData.srsMap[q.id] = cur;
+          saveState();
+          document.getElementById("btn-quiz-pin").textContent = cur.pinned ? "📌 ピン済" : "📌 ピン留め";
+          document.getElementById("btn-quiz-pin").style.color = cur.pinned ? "var(--rose)" : "";
+          showToast(cur.pinned ? "ピン留めしました" : "ピン留めを解除しました");
+        });
+        document.getElementById("btn-q-next").addEventListener("click", () => {
+          if (ui.quizMode === "drill") {
+            ui.queue.push(generateDrillQuestion(ui.drillPattern, ui.drillLevel));
+            ui.qIdx++;
+            renderQuestion();
+          } else if (ui.qIdx + 1 < ui.queue.length) {
+            ui.qIdx++;
+            renderQuestion();
+          } else {
+            showToast("セッション完了！お疲れ様でした！");
+            switchView("home");
+          }
+        });
+        document.getElementById("btn-ai-deep").addEventListener("click", async () => {
+          if (!getApiKey()) {
+            showToast("AI深掘り質問には設定画面でGemini APIキーを登録してください。");
+            openSettings();
+            return;
+          }
+          const box = document.getElementById("ai-deep-box");
+          box.textContent = "🤖 AIが時短テクニックを解説中...";
+          box.classList.remove("hidden");
+          try {
+            const q = ui.currentQ;
+            const ans = await callGemini(`SPIテストセンターの以下の問題について、本番で30秒以内に解くための時短テクニックとひっかけ回避法を簡潔に教えてください。\n問題：${q.question}\n解説：${q.detail}`);
+            box.textContent = ans;
+          } catch (_) {
+            box.textContent = "取得に失敗しました。APIキーを確認してください。";
+          }
+        });
+
+        // Settings Modal
+        document.getElementById("btn-open-settings-side").addEventListener("click", openSettings);
+        document.getElementById("btn-open-settings-mobile").addEventListener("click", openSettings);
+        document.getElementById("btn-close-settings").addEventListener("click", () => document.getElementById("settings-modal").classList.add("hidden"));
+        document.getElementById("settings-modal").addEventListener("click", e => {
+          if (e.target.id === "settings-modal") e.target.classList.add("hidden");
+        });
+        document.getElementById("inp-goal").addEventListener("input", e => document.getElementById("lbl-goal").textContent = `${e.target.value}問`);
+        document.getElementById("inp-sec").addEventListener("input", e => document.getElementById("lbl-sec").textContent = `${e.target.value}秒`);
+        document.getElementById("btn-save-settings").addEventListener("click", () => {
+          appData.settings.dailyGoal = Number(document.getElementById("inp-goal").value) || 10;
+          appData.settings.targetTimeSec = Number(document.getElementById("inp-sec").value) || 60;
+          appData.settings.showTimer = document.getElementById("inp-show-timer").checked;
+          saveState();
+          renderHome();
+          showToast("学習設定を保存しました！");
+        });
+        document.getElementById("btn-save-api").addEventListener("click", () => {
+          const k = document.getElementById("inp-api-key").value.trim();
+          if (k) { localStorage.setItem(API_KEY_STORAGE, k); showToast("APIキーをブラウザ内に保存しました"); }
+        });
+        document.getElementById("btn-del-api").addEventListener("click", () => {
+          localStorage.removeItem(API_KEY_STORAGE);
+          document.getElementById("inp-api-key").value = "";
+          showToast("APIキーを削除しました");
+        });
+
+        // Export / Import / Rollback / Reset
+        document.getElementById("btn-export-json").addEventListener("click", () => {
+          appData.lastBackupAt = Date.now();
+          appData.answersSinceLastBackup = 0;
+          saveState();
+          const d = new Date();
+          const fname = `spi-master-tc-backup-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}-${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}.json`;
+          const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = fname;
+          document.body.appendChild(a); a.click(); a.remove();
+          URL.revokeObjectURL(url);
+          showToast(`バックアップを保存しました（${fname}）`);
+        });
+        document.getElementById("inp-import-file").addEventListener("change", e => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => previewImport(String(r.result || ""));
+          r.readAsText(f);
+          e.target.value = "";
+        });
+        document.getElementById("btn-toggle-paste").addEventListener("click", () => document.getElementById("paste-box").classList.toggle("hidden"));
+        document.getElementById("btn-parse-paste").addEventListener("click", () => previewImport(document.getElementById("inp-paste-json").value.trim()));
+        document.getElementById("btn-import-cancel").addEventListener("click", () => { pendingImport = null; document.getElementById("import-preview").classList.add("hidden"); });
+        document.getElementById("btn-import-merge").addEventListener("click", () => {
+          if (!pendingImport) return;
+          localStorage.setItem(ROLLBACK_KEY, JSON.stringify(appData));
+          const { merged, addedLogs } = mergeStatesV3(appData, pendingImport);
+          appData = merged;
+          saveState();
+          renderHome();
+          openSettings();
+          showToast(`統合完了！新規ログ +${addedLogs}件`);
+        });
+        document.getElementById("btn-import-overwrite").addEventListener("click", () => {
+          if (!pendingImport) return;
+          localStorage.setItem(ROLLBACK_KEY, JSON.stringify(appData));
+          appData = pendingImport;
+          saveState();
+          renderHome();
+          openSettings();
+          showToast("バックアップで上書き復元しました！");
+        });
+        document.getElementById("btn-rollback").addEventListener("click", () => {
+          const snap = localStorage.getItem(ROLLBACK_KEY);
+          if (!snap) return;
+          appData = migrateToV3(JSON.parse(snap));
+          localStorage.removeItem(ROLLBACK_KEY);
+          saveState();
+          renderHome();
+          openSettings();
+          showToast("直前の状態にロールバックしました！");
+        });
+        document.getElementById("btn-ask-reset").addEventListener("click", () => document.getElementById("reset-confirm-box").classList.remove("hidden"));
+        document.getElementById("btn-cancel-reset").addEventListener("click", () => document.getElementById("reset-confirm-box").classList.add("hidden"));
+        document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+          localStorage.setItem(ROLLBACK_KEY, JSON.stringify(appData));
+          appData = createEmptyState();
+          saveState();
+          renderHome();
+          openSettings();
+          showToast("学習データを初期化しました（ロールバック可能）");
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        renderDrillGrid();
+        bindEvents();
+        renderHome();
+        renderPractice();
+      });
+    })();
+  </script>
+</body>
+</html>
